@@ -1,13 +1,80 @@
-<section class="home">
-  <h2>{{ title }}</h2>
-  <input
-  type="text"
-  [(ngModel)]="searchText"
-  placeholder="Search products">
-  <p>You searched for: {{ searchText }}</p>
-  <p>{{ description }}</p>
+<section class="hero">
+  <div class="hero-content">
+    <span class="tagline">WELCOME TO OUR STORE</span>
 
-  <img [src]="imageUrl" alt="Product">
+    <h1>Discover Your<br><span>Perfect Products.</span></h1>
 
-  <button (click)="shopNow()">Shop Now</button>
+    <p>
+      Explore the latest technology, fashion and lifestyle products.
+      Find everything you need at amazing prices.
+    </p>
+
+    <button class="shop-btn" (click)="shopNow()">
+      Explore Products →
+    </button>
+  </div>
+
+  <div class="hero-image">
+    <img [src]="imageUrl" alt="Featured Product">
+  </div>
 </section>
+
+<section class="features">
+  <div class="feature">
+    <span>🚚</span>
+    <div>
+      <h3>Free Delivery</h3>
+      <p>On orders above ₹999</p>
+    </div>
+  </div>
+
+  <div class="feature">
+    <span>🔒</span>
+    <div>
+      <h3>Secure Payment</h3>
+      <p>100% secure transactions</p>
+    </div>
+  </div>
+
+  <div class="feature">
+    <span>↩️</span>
+    <div>
+      <h3>Easy Returns</h3>
+      <p>Hassle-free returns</p>
+    </div>
+  </div>
+</section>
+
+<section class="products-section">
+
+  <div class="section-heading">
+    <div>
+      <span class="tagline">OUR COLLECTION</span>
+      <h2>Featured Products</h2>
+      <p>Explore our handpicked products for you.</p>
+    </div>
+
+    <input
+      type="text"
+      [(ngModel)]="searchText"
+      placeholder="Search products..."
+      class="search-box">
+  </div>
+
+  <div class="product-grid">
+
+    <app-product-card
+      [productName]="productName"
+      [price]="price"
+      (addToCart)="handleAddToCart($event)">
+    </app-product-card>
+
+  </div>
+
+</section>
+
+<footer class="footer">
+  <h2>ShopEase</h2>
+  <p>Your one-stop destination for quality products.</p>
+  <p>© 2026 ShopEase. All rights reserved.</p>
+</footer>

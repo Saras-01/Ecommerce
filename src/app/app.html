@@ -1,5 +1,44 @@
-<app-header></app-header>
+<header class="main-header">
 
-<app-navbar></app-navbar>
+  <!-- Logo -->
+  <div class="logo">
+    Shop<span>Ease</span>
+  </div>
 
-<app-home></app-home>
+  <!-- Navigation -->
+  <nav class="navigation">
+
+    <a
+      routerLink="/home"
+      routerLinkActive="active">
+      Home
+    </a>
+
+    <a
+      routerLink="/products"
+      routerLinkActive="active">
+      Products
+    </a>
+
+    <a
+      routerLink="/login"
+      routerLinkActive="active">
+      Login
+    </a>
+
+    <a
+      routerLink="/cart"
+      routerLinkActive="active">
+      Cart 🛒
+    </a>
+
+  </nav>
+
+</header>
+
+<!-- Page Content -->
+<main class="main-content">
+
+  <router-outlet></router-outlet>
+
+</main>
