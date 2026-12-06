@@ -1,0 +1,16 @@
+.home {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.home h2 {
+  font-size: 32px;
+}
+
+.home button {
+  background-color: #263238;
+  color: white;
+  padding: 12px 25px;
+  border: none;
+  cursor: pointer;
+}
