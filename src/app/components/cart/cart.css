@@ -1,0 +1,41 @@
+.cart-container {
+  min-height: 70vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #faf9ff;
+  padding: 30px 15px;
+}
+
+.cart-card {
+  width: 100%;
+  max-width: 500px;
+  padding: 40px;
+  background: white;
+  text-align: center;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.cart-card h1 {
+  color: #25233a;
+  margin-bottom: 15px;
+}
+
+.cart-card p {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.continue-btn {
+  display: inline-block;
+  padding: 12px 22px;
+  background: #6c4ce3;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.continue-btn:hover {
+  background: #5535c5;
+}

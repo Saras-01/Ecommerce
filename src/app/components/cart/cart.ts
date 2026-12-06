@@ -1,9 +1,13 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
   selector: 'app-cart',
-  styleUrl: './cart.css',
+  imports: [RouterLink],
   templateUrl: './cart.html',
+  styleUrl: './cart.css',
 })
-export class Cart {}
+export class Cart {
+  title = 'Your Shopping Cart';
+  message = 'Your cart is currently empty.';
+}
