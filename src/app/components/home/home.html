@@ -1,6 +1,13 @@
 <section class="home">
   <h2>{{ title }}</h2>
+  <input
+  type="text"
+  [(ngModel)]="searchText"
+  placeholder="Search products">
+  <p>You searched for: {{ searchText }}</p>
   <p>{{ description }}</p>
 
-  <button>Shop Now</button>
+  <img [src]="imageUrl" alt="Product">
+
+  <button (click)="shopNow()">Shop Now</button>
 </section>

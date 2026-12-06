@@ -6,6 +6,13 @@
 .home h2 {
   font-size: 32px;
 }
+.home img {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+  display: block;
+  margin: 20px auto;
+}
 
 .home button {
   background-color: #263238;
