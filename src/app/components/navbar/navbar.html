@@ -1,6 +1,35 @@
 <nav class="navbar">
-  <a href="/">Home</a>
-  <a href="/products">Products</a>
-  <a href="/categories">Categories</a>
-  <a href="/cart">Cart</a>
+
+  <div class="navbar-brand">
+    <a routerLink="/home">ShopEase</a>
+  </div>
+
+  <div class="navbar-links">
+
+    <a routerLink="/home" routerLinkActive="active">
+      Home
+    </a>
+
+    <a routerLink="/products" routerLinkActive="active">
+      Products
+    </a>
+
+    <a routerLink="/cart" routerLinkActive="active">
+      Cart
+    </a>
+
+    <a routerLink="/login" routerLinkActive="active">
+      Login
+    </a>
+
+    <a routerLink="/admin/products" routerLinkActive="active">
+      Manage Products
+    </a>
+
+    <a routerLink="/admin/categories" routerLinkActive="active">
+      Manage Categories
+    </a>
+
+  </div>
+
 </nav>

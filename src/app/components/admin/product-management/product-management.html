@@ -1,0 +1,151 @@
+<section class="admin-container">
+
+  <h2>Admin - Product Management</h2>
+
+  <!-- Add / Update Product Form -->
+  <div class="form-container">
+
+    <h3>
+      {{ editingProductId ? 'Update Product' : 'Add New Product' }}
+    </h3>
+
+    <form
+      (ngSubmit)="editingProductId ? updateProduct() : addProduct()"
+      #productFormRef="ngForm">
+
+      <label>Product Name</label>
+      <input
+        type="text"
+        name="productName"
+        [(ngModel)]="productForm.productName"
+        required>
+
+      <label>Description</label>
+      <textarea
+        name="description"
+        [(ngModel)]="productForm.description"
+        required>
+      </textarea>
+
+      <label>Price</label>
+      <input
+        type="number"
+        name="price"
+        [(ngModel)]="productForm.price"
+        min="1"
+        required>
+
+      <label>Stock Quantity</label>
+      <input
+        type="number"
+        name="stockQuantity"
+        [(ngModel)]="productForm.stockQuantity"
+        min="0"
+        required>
+
+      <label>Category</label>
+      <select
+        name="categoryId"
+        [(ngModel)]="productForm.categoryId"
+        required>
+
+        <option [ngValue]="0" disabled>Select Category</option>
+
+        @for (category of categories; track category.categoryId) {
+          <option [ngValue]="category.categoryId">
+            {{ category.categoryName }}
+          </option>
+        }
+
+      </select>
+
+      @if (editingProductId === null) {
+        <button
+          type="submit"
+          [disabled]="productFormRef.invalid || productForm.categoryId === 0">
+          Add Product
+        </button>
+      } @else {
+        <button
+          type="submit"
+          [disabled]="productFormRef.invalid || productForm.categoryId === 0">
+          Update Product
+        </button>
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+      }
+
+    </form>
+
+    @if (successMessage) {
+      <p class="success-message">{{ successMessage }}</p>
+    }
+
+    @if (errorMessage) {
+      <p class="error-message">{{ errorMessage }}</p>
+    }
+
+  </div>
+
+  <!-- Existing Products -->
+  <div class="products-list">
+
+    <h3>Existing Products</h3>
+
+    @if (products.length > 0) {
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Product Name</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Category</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (product of products; track product.productId) {
+
+            <tr>
+              <td>{{ product.productId }}</td>
+              <td>{{ product.productName }}</td>
+              <td>₹{{ product.price }}</td>
+              <td>{{ product.stockQuantity }}</td>
+              <td>{{ product.categoryName }}</td>
+
+              <td>
+                <button
+                  type="button"
+                  class="edit-btn"
+                  (click)="editProduct(product)">
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  class="delete-btn"
+                  (click)="deleteProduct(product.productId)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+
+          }
+        </tbody>
+      </table>
+
+    } @else {
+      <p>No products available.</p>
+    }
+
+  </div>
+
+</section>

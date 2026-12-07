@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Product } from '../../models/product';
 
 @Component({
   selector: 'app-product-card',
@@ -8,12 +9,11 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 })
 export class ProductCard {
 
-  @Input() productName: string = '';
-  @Input() price: number = 0;
+  @Input() product!: Product;
 
-  @Output() addToCart = new EventEmitter<string>();
+  @Output() addToCart = new EventEmitter<Product>();
 
   onAddToCart(): void {
-    this.addToCart.emit(this.productName);
+    this.addToCart.emit(this.product);
   }
 }

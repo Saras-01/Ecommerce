@@ -1,22 +1,20 @@
 <section class="products-container">
+  <h2>Our Products</h2>
 
-  <div class="products-heading">
-    <h1>Our Products</h1>
-    <p>Explore our latest collection.</p>
-  </div>
+  @if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+  }
 
-  <div class="products-grid">
-
-    @for (product of products; track product.id) {
-
-      <app-product-card
-        [productName]="product.name"
-        [price]="product.price"
-        (addToCart)="handleAddToCart($event)">
-      </app-product-card>
-
-    }
-
-  </div>
-
+  @if (products.length > 0) {
+    <div class="products-grid">
+      @for (product of products; track product.productId) {
+        <app-product-card
+          [product]="product"
+          (addToCart)="handleAddToCart($event)">
+        </app-product-card>
+      }
+    </div>
+  } @else if (!errorMessage) {
+    <p>No products available.</p>
+  }
 </section>

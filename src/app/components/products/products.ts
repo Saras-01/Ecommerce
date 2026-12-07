@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ProductCard } from '../product-card/product-card';
+import { ProductService } from '../../services/product';
+import { Product } from '../../models/product';
 
 @Component({
   selector: 'app-products',
@@ -7,29 +9,30 @@ import { ProductCard } from '../product-card/product-card';
   templateUrl: './products.html',
   styleUrl: './products.css',
 })
-export class Products {
+export class Products implements OnInit {
 
-  // Initial product data
-  products = [
-    {
-      id: 1,
-      name: 'Samsung Galaxy S24',
-      price: 45000
-    },
-    {
-      id: 2,
-      name: 'Apple iPhone 15',
-      price: 65000
-    },
-    {
-      id: 3,
-      name: 'Wireless Headphones',
-      price: 2500
-    }
-  ];
+  products: Product[] = [];
+  errorMessage = '';
 
-  // Add to Cart event
-  handleAddToCart(product: string): void {
-    console.log(product + ' added to cart');
+  constructor(private productService: ProductService) {}
+
+  ngOnInit(): void {
+    this.loadProducts();
+  }
+
+  loadProducts(): void {
+    this.productService.getProducts().subscribe({
+      next: (data) => {
+        this.products = data;
+      },
+      error: (error) => {
+        console.error('Error fetching products:', error);
+        this.errorMessage = 'Unable to load products.';
+      }
+    });
+  }
+
+  handleAddToCart(product: Product): void {
+    console.log(product.productName + ' added to cart');
   }
 }

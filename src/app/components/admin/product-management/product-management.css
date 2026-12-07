@@ -1,0 +1,51 @@
+.edit-btn {
+  background-color: #f59e0b;
+  color: white;
+  padding: 8px 14px;
+  margin: 3px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.edit-btn:hover {
+  background-color: #d97706;
+}
+
+.delete-btn {
+  background-color: #dc2626;
+  color: white;
+  padding: 8px 14px;
+  margin: 3px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  background-color: #b91c1c;
+}
+
+.cancel-btn {
+  background-color: #64748b;
+  color: white;
+  margin-top: 5px;
+}
+
+.cancel-btn:hover {
+  background-color: #475569;
+}
+
+td {
+  vertical-align: middle;
+}
+
+@media (max-width: 768px) {
+  .products-list {
+    overflow-x: auto;
+  }
+
+  table {
+    min-width: 650px;
+  }
+}

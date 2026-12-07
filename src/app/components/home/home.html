@@ -61,13 +61,22 @@
       class="search-box">
   </div>
 
+  @if (errorMessage) {
+    <p class="error-message">{{ errorMessage }}</p>
+  }
+
   <div class="product-grid">
 
-    <app-product-card
-      [productName]="productName"
-      [price]="price"
-      (addToCart)="handleAddToCart($event)">
-    </app-product-card>
+    @for (product of filteredProducts; track product.productId) {
+      <app-product-card
+        [product]="product"
+        (addToCart)="handleAddToCart($event)">
+      </app-product-card>
+    }
+
+    @if (filteredProducts.length === 0 && !errorMessage) {
+      <p>No products available.</p>
+    }
 
   </div>
 
