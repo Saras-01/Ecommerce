@@ -1,5 +1,9 @@
 using Ecommerce.API.Data;
 using Microsoft.EntityFrameworkCore;
+using Ecommerce.API.Repositories;
+using Ecommerce.API.Repositories.Interfaces;
+using Ecommerce.API.Services;
+using Ecommerce.API.Services.Interfaces;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +18,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
+// Category Dependency Injection
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 var app = builder.Build();
 
