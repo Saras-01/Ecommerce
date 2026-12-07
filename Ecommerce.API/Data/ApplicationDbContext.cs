@@ -1,4 +1,4 @@
-﻿using Ecommerce.API.Models;
+using Ecommerce.API.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ecommerce.API.Data;
@@ -13,9 +13,10 @@ public class ApplicationDbContext : DbContext
 
     // Database tables
     public DbSet<Category> Categories { get; set; }
+  public DbSet<Product> Products { get; set; }
 
-    // Entity configurations
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+  // Entity configurations
+  protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
@@ -42,5 +43,33 @@ public class ApplicationDbContext : DbContext
             entity.Property(c => c.IsActive)
                   .IsRequired();
         });
-    }
+
+    modelBuilder.Entity<Product>(entity =>
+    {
+      entity.HasKey(p => p.ProductId);
+
+      entity.Property(p => p.ProductName)
+            .IsRequired()
+            .HasMaxLength(150);
+
+      entity.Property(p => p.Description)
+            .HasMaxLength(500);
+
+      entity.Property(p => p.Price)
+            .HasColumnType("decimal(18,2)")
+            .IsRequired();
+
+      entity.Property(p => p.StockQuantity)
+            .IsRequired();
+
+      entity.Property(p => p.IsActive)
+            .IsRequired();
+
+      entity.HasOne(p => p.Category)
+            .WithMany()
+            .HasForeignKey(p => p.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+    });
+
+  }
 }
