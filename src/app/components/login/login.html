@@ -7,7 +7,7 @@
       <p>Login to your ShopEase account</p>
     </div>
 
-    <form (ngSubmit)="login()">
+    <form (ngSubmit)="login()" #loginForm="ngForm">
 
       <div class="form-group">
         <label>Email Address</label>
@@ -17,7 +17,8 @@
           name="email"
           [(ngModel)]="email"
           placeholder="Enter your email"
-          required>
+          required
+          email>
       </div>
 
       <div class="form-group">
@@ -31,8 +32,21 @@
           required>
       </div>
 
-      <button type="submit" class="login-btn">
-        Login
+      <p *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </p>
+
+      <p *ngIf="successMessage" class="success-message">
+        {{ successMessage }}
+      </p>
+
+      <button
+        type="submit"
+        class="login-btn"
+        [disabled]="isLoading || loginForm.invalid">
+
+        {{ isLoading ? 'Logging in...' : 'Login' }}
+
       </button>
 
     </form>
