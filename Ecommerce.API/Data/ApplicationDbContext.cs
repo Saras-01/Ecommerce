@@ -14,6 +14,7 @@ public class ApplicationDbContext : DbContext
     // Database tables
     public DbSet<Category> Categories { get; set; }
   public DbSet<Product> Products { get; set; }
+  public DbSet<User> Users { get; set; }
 
   // Entity configurations
   protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -69,6 +70,33 @@ public class ApplicationDbContext : DbContext
             .WithMany()
             .HasForeignKey(p => p.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
+    });
+    // User configuration
+    modelBuilder.Entity<User>(entity =>
+    {
+      entity.HasKey(u => u.UserId);
+
+      entity.Property(u => u.Name)
+            .IsRequired()
+            .HasMaxLength(100);
+
+      entity.Property(u => u.Email)
+            .IsRequired()
+            .HasMaxLength(256);
+
+      entity.HasIndex(u => u.Email)
+            .IsUnique();
+
+      entity.Property(u => u.PasswordHash)
+            .IsRequired()
+            .HasMaxLength(500);
+
+      entity.Property(u => u.Role)
+            .IsRequired()
+            .HasMaxLength(20);
+
+      entity.Property(u => u.IsActive)
+            .IsRequired();
     });
 
   }
