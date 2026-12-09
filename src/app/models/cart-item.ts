@@ -1,6 +1,8 @@
-import { Product } from './product';
-
 export interface CartItem {
-  product: Product;
+  cartItemId: number;
+  productId: number;
+  productName: string;
+  unitPrice: number;
   quantity: number;
+  subTotal: number;
 }

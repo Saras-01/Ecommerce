@@ -50,20 +50,27 @@ export class Home implements OnInit {
     this.router.navigate(['/products']);
   }
 
-  handleAddToCart(product: Product): void {
-    const added = this.cartService.addToCart(product);
+handleAddToCart(product: Product): void {
+  this.successMessage = '';
+  this.errorMessage = '';
 
-    if (added) {
+  this.cartService.addToCart(product.productId, 1).subscribe({
+    next: () => {
       this.successMessage = `${product.productName} added to cart!`;
-    } else {
-      this.successMessage =
-        `Unable to add ${product.productName}. Stock limit reached.`;
-    }
 
-    setTimeout(() => {
-      this.successMessage = '';
-    }, 3000);
-  }
+      setTimeout(() => {
+        this.successMessage = '';
+      }, 3000);
+    },
+
+    error: (error) => {
+      console.error('Error adding product to cart:', error);
+
+      this.errorMessage =
+        error.error?.message || 'Unable to add product to cart.';
+    }
+  });
+}
 
   get filteredProducts(): Product[] {
     return this.products.filter(product =>

@@ -1,14 +1,11 @@
 <section class="hero">
   <div class="hero-content">
     <span class="tagline">WELCOME TO OUR STORE</span>
-
     <h1>Discover Your<br><span>Perfect Products.</span></h1>
-
     <p>
       Explore the latest technology, fashion and lifestyle products.
       Find everything you need at amazing prices.
     </p>
-
     <button class="shop-btn" (click)="shopNow()">
       Explore Products →
     </button>
@@ -43,43 +40,6 @@
       <p>Hassle-free returns</p>
     </div>
   </div>
-</section>
-
-<section class="products-section">
-
-  <div class="section-heading">
-    <div>
-      <span class="tagline">OUR COLLECTION</span>
-      <h2>Featured Products</h2>
-      <p>Explore our handpicked products for you.</p>
-    </div>
-
-    <input
-      type="text"
-      [(ngModel)]="searchText"
-      placeholder="Search products..."
-      class="search-box">
-  </div>
-
-  @if (errorMessage) {
-    <p class="error-message">{{ errorMessage }}</p>
-  }
-
-  <div class="product-grid">
-
-    @for (product of filteredProducts; track product.productId) {
-      <app-product-card
-        [product]="product"
-        (addToCart)="handleAddToCart($event)">
-      </app-product-card>
-    }
-
-    @if (filteredProducts.length === 0 && !errorMessage) {
-      <p>No products available.</p>
-    }
-
-  </div>
-
 </section>
 
 <footer class="footer">

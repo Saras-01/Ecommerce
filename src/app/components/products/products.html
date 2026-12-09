@@ -1,22 +1,34 @@
-<section class="products-container">
+<section class="products-section">
 
-  <h2>Our Products</h2>
+  <div class="section-heading">
+    <div>
+      <span class="tagline">OUR COLLECTION</span>
+      <h2>Featured Products</h2>
+      <p>Explore our handpicked products for you.</p>
+    </div>
+
+    <input
+      type="text"
+      [(ngModel)]="searchText"
+      placeholder="Search products..."
+      class="search-box">
+  </div>
 
   @if (successMessage) {
     <p class="success-message">{{ successMessage }}</p>
-  }
-
-  @if (isLoading) {
-    <p>Loading products...</p>
   }
 
   @if (errorMessage) {
     <p class="error-message">{{ errorMessage }}</p>
   }
 
-  @if (!isLoading && !errorMessage && products.length > 0) {
-    <div class="products-grid">
-      @for (product of products; track product.productId) {
+  @if (isLoading) {
+    <p>Loading products...</p>
+  }
+
+  @if (!isLoading && !errorMessage && filteredProducts.length > 0) {
+    <div class="product-grid">
+      @for (product of filteredProducts; track product.productId) {
         <app-product-card
           [product]="product"
           (addToCart)="handleAddToCart($event)">
@@ -25,7 +37,7 @@
     </div>
   }
 
-  @if (!isLoading && !errorMessage && products.length === 0) {
+  @if (!isLoading && !errorMessage && filteredProducts.length === 0) {
     <p>No products available.</p>
   }
 

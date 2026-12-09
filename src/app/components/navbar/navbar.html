@@ -9,7 +9,12 @@
     @if (userRole === 'customer') {
       <a routerLink="/home" routerLinkActive="active">Home</a>
       <a routerLink="/products" routerLinkActive="active">Products</a>
-      <a routerLink="/cart" routerLinkActive="active">Cart</a>
+      <a routerLink="/cart" routerLinkActive="active">
+  Cart
+  @if (cartCount > 0) {
+    <span class="cart-count">{{ cartCount }}</span>
+  }
+</a>
     }
 
     @if (userRole === 'admin') {

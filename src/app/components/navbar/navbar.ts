@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TokenService } from '../../services/token';
+import { CartService } from '../../services/cart';
 
 @Component({
   selector: 'app-navbar',
@@ -11,7 +12,10 @@ import { TokenService } from '../../services/token';
 })
 export class Navbar {
 
-  constructor(private tokenService: TokenService) {}
+  constructor(
+    private tokenService: TokenService,
+    private cartService: CartService
+  ) {}
 
   get isLoggedIn(): boolean {
     return this.tokenService.hasToken();
@@ -21,4 +25,7 @@ export class Navbar {
     return this.tokenService.getUserRole()?.toLowerCase() ?? null;
   }
 
+  get cartCount(): number {
+    return this.cartService.getCartCount();
+  }
 }

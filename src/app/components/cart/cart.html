@@ -1,3 +1,4 @@
+
 <section class="cart-container">
 
   <h1>Your Shopping Cart</h1>
@@ -15,44 +16,45 @@
 
     <div class="cart-content">
 
+      <!-- Cart Items -->
       <div class="cart-items">
 
-        @for (item of cartItems; track item.product.productId) {
+        @for (item of cartItems; track item.cartItemId) {
           <div class="cart-item">
 
             <div class="product-details">
-              <h3>{{ item.product.productName }}</h3>
-              <p>{{ item.product.description }}</p>
-              <p>Price: ₹{{ item.product.price }}</p>
-              <p>Available Stock: {{ item.product.stockQuantity }}</p>
+              <h3>{{ item.productName }}</h3>
+              <p>Price: ₹{{ item.unitPrice }}</p>
             </div>
 
+            <!-- Quantity Controls -->
             <div class="quantity-controls">
+
               <button
                 type="button"
                 (click)="decreaseQuantity(item)"
                 [disabled]="item.quantity <= 1">
-                -
+                −
               </button>
 
               <span>{{ item.quantity }}</span>
 
               <button
                 type="button"
-                (click)="increaseQuantity(item)"
-                [disabled]="item.quantity >= item.product.stockQuantity">
+                (click)="increaseQuantity(item)">
                 +
               </button>
+
             </div>
 
             <p class="item-total">
-              ₹{{ item.product.price * item.quantity }}
+              ₹{{ item.subTotal }}
             </p>
 
             <button
               type="button"
               class="remove-btn"
-              (click)="removeItem(item.product.productId)">
+              (click)="removeItem(item.cartItemId)">
               Remove
             </button>
 
@@ -61,23 +63,30 @@
 
       </div>
 
+      <!-- Order Summary -->
       <div class="cart-summary">
+
         <h2>Order Summary</h2>
 
         <p>Total Items: {{ totalItems }}</p>
 
         <h3>Subtotal: ₹{{ subtotal }}</h3>
 
-        <button
-          type="button"
-          class="clear-btn"
-          (click)="clearCart()">
-          Clear Cart
-        </button>
+        <div class="summary-actions">
 
-        <a routerLink="/products" class="continue-btn">
-          Continue Shopping
-        </a>
+          <button
+            type="button"
+            class="clear-btn"
+            (click)="clearCart()">
+            Clear Cart
+          </button>
+
+          <a routerLink="/products" class="continue-btn">
+            Continue Shopping
+          </a>
+
+        </div>
+
       </div>
 
     </div>
