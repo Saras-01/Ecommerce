@@ -8,9 +8,13 @@ public interface IProductService
 
   Task<IEnumerable<ProductResponseDto>> GetAllProductsAsync();
 
+  Task<PaginatedProductResponseDto> GetProductsAsync(
+      ProductQueryParametersDto parameters);
+
   Task<ProductResponseDto?> GetProductByIdAsync(int id);
 
-  Task<ProductResponseDto?> UpdateProductAsync(int id, UpdateProductDto productDto);
+  Task<ProductResponseDto?> UpdateProductAsync(
+      int id, UpdateProductDto productDto);
 
   Task<bool> DeleteProductAsync(int id);
 }

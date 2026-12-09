@@ -47,6 +47,24 @@ public class ProductController : ControllerBase
     return Ok(products);
   }
 
+  // Search, Filter, Sort and Paginate Products
+  [HttpGet("search")]
+  [AllowAnonymous]
+  public async Task<IActionResult> SearchProducts(
+      [FromQuery] ProductQueryParametersDto parameters)
+  {
+    try
+    {
+      var result = await _productService.GetProductsAsync(parameters);
+
+      return Ok(result);
+    }
+    catch (ArgumentException ex)
+    {
+      return BadRequest(new { message = ex.Message });
+    }
+  }
+
   // Everyone can view a product by ID
   [HttpGet("{id:int}")]
   [AllowAnonymous]

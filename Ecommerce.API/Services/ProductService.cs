@@ -51,6 +51,58 @@ public class ProductService : IProductService
     return products.Select(MapToResponseDto);
   }
 
+  // Search, Filtering, Sorting and Pagination
+  public async Task<PaginatedProductResponseDto> GetProductsAsync(
+      ProductQueryParametersDto parameters)
+  {
+    if (parameters.MinPrice < 0 || parameters.MaxPrice < 0)
+      throw new ArgumentException("Price cannot be negative.");
+
+    if (parameters.MinPrice.HasValue &&
+        parameters.MaxPrice.HasValue &&
+        parameters.MinPrice > parameters.MaxPrice)
+    {
+      throw new ArgumentException(
+          "Minimum price cannot be greater than maximum price.");
+    }
+
+    if (!string.IsNullOrWhiteSpace(parameters.SortBy) &&
+        !new[] { "ProductName", "Price" }
+            .Contains(parameters.SortBy, StringComparer.OrdinalIgnoreCase))
+    {
+      throw new ArgumentException(
+          "Invalid sorting field. Use ProductName or Price.");
+    }
+
+    if (!string.IsNullOrWhiteSpace(parameters.SortOrder) &&
+        !new[] { "asc", "desc" }
+            .Contains(parameters.SortOrder, StringComparer.OrdinalIgnoreCase))
+    {
+      throw new ArgumentException(
+          "Invalid sorting order. Use asc or desc.");
+    }
+
+    var (products, totalRecords) =
+        await _productRepository.GetProductsAsync(parameters);
+
+    int pageNumber = Math.Max(1, parameters.PageNumber);
+    int pageSize = Math.Clamp(parameters.PageSize, 1, 100);
+
+    var productDtos = products
+        .Select(MapToResponseDto)
+        .ToList();
+
+    return new PaginatedProductResponseDto
+    {
+      Products = productDtos,
+      TotalRecords = totalRecords,
+      PageNumber = pageNumber,
+      PageSize = pageSize,
+      TotalPages = (int)Math.Ceiling(
+            totalRecords / (double)pageSize)
+    };
+  }
+
   public async Task<ProductResponseDto?> GetProductByIdAsync(int id)
   {
     var product = await _productRepository.GetByIdAsync(id);
