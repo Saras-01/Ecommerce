@@ -8,12 +8,11 @@ public interface IUserRepository
 
   Task<User> CreateAsync(User user);
 
-  // Get all customers waiting for admin approval
   Task<List<User>> GetPendingCustomersAsync();
 
-  // Get a customer by their ID
+  Task<List<User>> GetAllCustomersAsync();
+
   Task<User?> GetByIdAsync(int userId);
 
-  // Update customer details after approval
   Task UpdateAsync(User user);
 }

@@ -13,10 +13,16 @@ public class CustomerApprovalService : ICustomerApprovalService
     _userRepository = userRepository;
   }
 
-  // Get all customers waiting for approval
+  // Get customers waiting for approval
   public async Task<List<User>> GetPendingCustomersAsync()
   {
     return await _userRepository.GetPendingCustomersAsync();
+  }
+
+  // Get all registered customers
+  public async Task<List<User>> GetAllCustomersAsync()
+  {
+    return await _userRepository.GetAllCustomersAsync();
   }
 
   // Approve a customer

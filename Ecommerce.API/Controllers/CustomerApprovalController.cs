@@ -1,4 +1,3 @@
-using Ecommerce.API.Models;
 using Ecommerce.API.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,7 +29,27 @@ public class CustomerApprovalController : ControllerBase
       customer.UserId,
       customer.Name,
       customer.Email,
-      customer.IsApproved
+      customer.IsApproved,
+      customer.IsActive
+    });
+
+    return Ok(result);
+  }
+
+  // GET: api/CustomerApproval/all
+  [HttpGet("all")]
+  public async Task<IActionResult> GetAllCustomers()
+  {
+    var customers =
+        await _approvalService.GetAllCustomersAsync();
+
+    var result = customers.Select(customer => new
+    {
+      customer.UserId,
+      customer.Name,
+      customer.Email,
+      customer.IsApproved,
+      customer.IsActive
     });
 
     return Ok(result);

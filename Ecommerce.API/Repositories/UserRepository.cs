@@ -28,11 +28,20 @@ public class UserRepository : IUserRepository
     return user;
   }
 
-  // Get all customers waiting for approval
+  // Get customers waiting for approval
   public async Task<List<User>> GetPendingCustomersAsync()
   {
     return await _context.Users
         .Where(u => u.Role == "Customer" && !u.IsApproved)
+        .ToListAsync();
+  }
+
+  // Get all registered customers
+  public async Task<List<User>> GetAllCustomersAsync()
+  {
+    return await _context.Users
+        .Where(u => u.Role == "Customer")
+        .OrderBy(u => u.Name)
         .ToListAsync();
   }
 

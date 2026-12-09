@@ -8,31 +8,30 @@ using Ecommerce.API.Repositories.Interfaces;
 using Ecommerce.API.Services;
 using Ecommerce.API.Services.Interfaces;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Database configuration
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    ));
-// Category Dependency Injection
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Repository registrations
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
-builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
-builder.Services.AddScoped<IProductService, ProductService>();
-// Authentication dependency injection
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+// Service registrations
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICustomerApprovalService, CustomerApprovalService>();
 
+// CORS configuration
 builder.Services.AddCors(options =>
 {
   options.AddPolicy("AllowAngular", policy =>
@@ -42,9 +41,9 @@ builder.Services.AddCors(options =>
           .AllowAnyMethod();
   });
 });
-// JWT Authentication Configuration
-var jwtSettings = builder.Configuration.GetSection("Jwt");
 
+// JWT configuration
+var jwtSettings = builder.Configuration.GetSection("Jwt");
 var secretKey = jwtSettings["SecretKey"]!;
 
 builder.Services.AddAuthentication(options =>
@@ -63,25 +62,27 @@ builder.Services.AddAuthentication(options =>
     ValidateAudience = true,
     ValidateLifetime = true,
     ValidateIssuerSigningKey = true,
-
     ValidIssuer = jwtSettings["Issuer"],
     ValidAudience = jwtSettings["Audience"],
-
     IssuerSigningKey = new SymmetricSecurityKey(
           Encoding.UTF8.GetBytes(secretKey)),
-
     ClockSkew = TimeSpan.Zero
   };
 });
 
 var app = builder.Build();
 
-app.UseCors("AllowAngular");
-
-// Configure the HTTP request pipeline.
+// Run database migrations and seed the Admin account
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+  await DbSeeder.SeedAsync(app.Services, app.Configuration);
+}
+
+app.UseCors("AllowAngular");
+
+if (app.Environment.IsDevelopment())
+{
+  app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
