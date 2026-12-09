@@ -27,4 +27,26 @@ public class UserRepository : IUserRepository
 
     return user;
   }
+
+  // Get all customers waiting for approval
+  public async Task<List<User>> GetPendingCustomersAsync()
+  {
+    return await _context.Users
+        .Where(u => u.Role == "Customer" && !u.IsApproved)
+        .ToListAsync();
+  }
+
+  // Get customer by ID
+  public async Task<User?> GetByIdAsync(int userId)
+  {
+    return await _context.Users
+        .FirstOrDefaultAsync(u => u.UserId == userId);
+  }
+
+  // Update customer information
+  public async Task UpdateAsync(User user)
+  {
+    _context.Users.Update(user);
+    await _context.SaveChangesAsync();
+  }
 }

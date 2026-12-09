@@ -123,7 +123,8 @@ public class AuthServiceTests
       Email = "customer@gmail.com",
       PasswordHash = "hashed_password",
       Role = "Customer",
-      IsActive = true
+      IsActive = true,
+      IsApproved = true
     };
 
     var expectedResponse = new LoginResponseDto

@@ -1,7 +1,9 @@
+
 using System.Net;
 using System.Net.Http.Json;
 using Ecommerce.API.Data;
 using Ecommerce.API.DTOs.Authentication;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -11,10 +13,12 @@ public class AuthenticationIntegrationTests
     : IClassFixture<EcommerceWebApplicationFactory>
 {
   private readonly HttpClient _client;
+  private readonly EcommerceWebApplicationFactory _factory;
 
   public AuthenticationIntegrationTests(
       EcommerceWebApplicationFactory factory)
   {
+    _factory = factory;
     _client = factory.CreateClient();
 
     // Create the SQLite database schema.
@@ -68,6 +72,22 @@ public class AuthenticationIntegrationTests
 
     // Assert - Registration
     Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
+
+    // Simulate Admin approval in the test database.
+    using (var scope = _factory.Services.CreateScope())
+    {
+      var dbContext =
+          scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+      var customer = await dbContext.Users
+          .FirstOrDefaultAsync(u => u.Email == email);
+
+      Assert.NotNull(customer);
+
+      customer.IsApproved = true;
+
+      await dbContext.SaveChangesAsync();
+    }
 
     // Arrange - Login
     var loginRequest = new LoginDto

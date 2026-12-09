@@ -13,4 +13,6 @@ public class User
   public string Role { get; set; } = "Customer";
 
   public bool IsActive { get; set; } = true;
+
+  public bool IsApproved { get; set; } = false;
 }

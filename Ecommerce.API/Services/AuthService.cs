@@ -41,7 +41,8 @@ public sealed class AuthService : IAuthService
       Email = email,
       PasswordHash = _passwordHasher.Hash(request.Password),
       Role = "Customer",
-      IsActive = true
+      IsActive = true,
+      IsApproved = false
     };
 
     await _userRepository.CreateAsync(user);
@@ -53,6 +54,7 @@ public sealed class AuthService : IAuthService
 
     var user = await _userRepository.GetByEmailAsync(email);
 
+    // Validate user credentials
     if (user is null ||
         !user.IsActive ||
         !_passwordHasher.Verify(user.PasswordHash, request.Password))
@@ -61,7 +63,14 @@ public sealed class AuthService : IAuthService
           "Invalid email or password.");
     }
 
-    // Generate JWT token
+    // Check admin approval
+    if (user.Role == "Customer" && !user.IsApproved)
+    {
+      throw new UnauthorizedAccessException(
+          "Your account is waiting for admin approval.");
+    }
+
+    // Generate JWT token only after approval
     return _tokenService.CreateToken(
         user.UserId.ToString(),
         user.Name,
