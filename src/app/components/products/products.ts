@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ProductCard } from '../product-card/product-card';
 import { ProductService } from '../../services/product';
+import { CartService } from '../../services/cart';
 import { Product } from '../../models/product';
 
 @Component({
@@ -13,26 +14,46 @@ export class Products implements OnInit {
 
   products: Product[] = [];
   errorMessage = '';
+  successMessage = '';
+  isLoading = false;
 
-  constructor(private productService: ProductService) {}
+  constructor(
+    private productService: ProductService,
+    private cartService: CartService
+  ) {}
 
   ngOnInit(): void {
     this.loadProducts();
   }
 
   loadProducts(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
     this.productService.getProducts().subscribe({
-      next: (data) => {
-        this.products = data;
+      next: (data: Product[]) => {
+        this.products = data.filter(product => product.isActive);
+        this.isLoading = false;
       },
       error: (error) => {
         console.error('Error fetching products:', error);
         this.errorMessage = 'Unable to load products.';
+        this.isLoading = false;
       }
     });
   }
 
   handleAddToCart(product: Product): void {
-    console.log(product.productName + ' added to cart');
+    const added = this.cartService.addToCart(product);
+
+    if (added) {
+      this.successMessage = `${product.productName} added to cart!`;
+    } else {
+      this.successMessage = `Unable to add ${product.productName}. Stock limit reached.`;
+    }
+
+    setTimeout(() => {
+      this.successMessage = '';
+    }, 3000);
   }
 }

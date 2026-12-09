@@ -6,29 +6,22 @@
 
   <div class="navbar-links">
 
-    <a routerLink="/home" routerLinkActive="active">
-      Home
-    </a>
+    @if (userRole === 'customer') {
+      <a routerLink="/home" routerLinkActive="active">Home</a>
+      <a routerLink="/products" routerLinkActive="active">Products</a>
+      <a routerLink="/cart" routerLinkActive="active">Cart</a>
+    }
 
-    <a routerLink="/products" routerLinkActive="active">
-      Products
-    </a>
+    @if (userRole === 'admin') {
+      <a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/admin/products" routerLinkActive="active">Manage Products</a>
+      <a routerLink="/admin/categories" routerLinkActive="active">Manage Categories</a>
+      <a routerLink="/admin/customers" routerLinkActive="active">Customers</a>
+    }
 
-    <a routerLink="/cart" routerLinkActive="active">
-      Cart
-    </a>
-
-    <a routerLink="/login" routerLinkActive="active">
-      Login
-    </a>
-
-    <a routerLink="/admin/products" routerLinkActive="active">
-      Manage Products
-    </a>
-
-    <a routerLink="/admin/categories" routerLinkActive="active">
-      Manage Categories
-    </a>
+    @if (!isLoggedIn) {
+      <a routerLink="/login" routerLinkActive="active">Login</a>
+    }
 
   </div>
 

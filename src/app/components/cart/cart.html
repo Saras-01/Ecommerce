@@ -1,15 +1,87 @@
 <section class="cart-container">
 
-  <div class="cart-card">
+  <h1>Your Shopping Cart</h1>
 
-    <h1>{{ title }}</h1>
+  @if (cartItems.length === 0) {
+    <div class="cart-card">
+      <h2>Your cart is empty</h2>
+      <p>Add some products to continue shopping.</p>
 
-    <p>{{ message }}</p>
+      <a routerLink="/products" class="continue-btn">
+        Continue Shopping
+      </a>
+    </div>
+  } @else {
 
-    <a routerLink="/products" class="continue-btn">
-      Continue Shopping
-    </a>
+    <div class="cart-content">
 
-  </div>
+      <div class="cart-items">
+
+        @for (item of cartItems; track item.product.productId) {
+          <div class="cart-item">
+
+            <div class="product-details">
+              <h3>{{ item.product.productName }}</h3>
+              <p>{{ item.product.description }}</p>
+              <p>Price: ₹{{ item.product.price }}</p>
+              <p>Available Stock: {{ item.product.stockQuantity }}</p>
+            </div>
+
+            <div class="quantity-controls">
+              <button
+                type="button"
+                (click)="decreaseQuantity(item)"
+                [disabled]="item.quantity <= 1">
+                -
+              </button>
+
+              <span>{{ item.quantity }}</span>
+
+              <button
+                type="button"
+                (click)="increaseQuantity(item)"
+                [disabled]="item.quantity >= item.product.stockQuantity">
+                +
+              </button>
+            </div>
+
+            <p class="item-total">
+              ₹{{ item.product.price * item.quantity }}
+            </p>
+
+            <button
+              type="button"
+              class="remove-btn"
+              (click)="removeItem(item.product.productId)">
+              Remove
+            </button>
+
+          </div>
+        }
+
+      </div>
+
+      <div class="cart-summary">
+        <h2>Order Summary</h2>
+
+        <p>Total Items: {{ totalItems }}</p>
+
+        <h3>Subtotal: ₹{{ subtotal }}</h3>
+
+        <button
+          type="button"
+          class="clear-btn"
+          (click)="clearCart()">
+          Clear Cart
+        </button>
+
+        <a routerLink="/products" class="continue-btn">
+          Continue Shopping
+        </a>
+      </div>
+
+    </div>
+
+  }
 
 </section>

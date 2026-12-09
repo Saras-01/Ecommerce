@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-
 import { AuthService } from '../../services/auth';
 
 @Component({
@@ -17,7 +16,6 @@ export class Login {
   password = '';
 
   errorMessage = '';
-  successMessage = '';
   isLoading = false;
 
   constructor(
@@ -28,29 +26,34 @@ export class Login {
   login(): void {
 
     this.errorMessage = '';
-    this.successMessage = '';
 
-    if (!this.email || !this.password) {
-      this.errorMessage = 'Please enter email and password.';
+    if (!this.email.trim() || !this.password) {
+      this.errorMessage = 'Please enter your email and password.';
       return;
     }
 
     this.isLoading = true;
 
     this.authService.login({
-      email: this.email,
+      email: this.email.trim(),
       password: this.password
     }).subscribe({
 
       next: (response) => {
 
         this.isLoading = false;
-        this.successMessage = 'Login successful!';
 
-        if (response.role === 'Admin') {
-          this.router.navigate(['/admin/products']);
-        } else {
+        const role = response.role?.toLowerCase();
+
+        if (role === 'admin') {
+          this.router.navigate(['/admin/dashboard']);
+        }
+        else if (role === 'customer') {
           this.router.navigate(['/home']);
+        }
+        else {
+          this.authService.logout();
+          this.errorMessage = 'Your account has an invalid role.';
         }
 
       },

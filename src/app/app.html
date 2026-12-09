@@ -1,44 +1,61 @@
-<header class="main-header">
+@if (showNavigation) {
 
-  <!-- Logo -->
-  <div class="logo">
-    Shop<span>Ease</span>
-  </div>
+  <header class="main-header">
 
-  <!-- Navigation -->
-  <nav class="navigation">
+    <div class="logo">
+      Shop<span>Ease</span>
+    </div>
 
-    <a
-      routerLink="/home"
-      routerLinkActive="active">
-      Home
-    </a>
+    <nav class="navigation">
 
-    <a
-      routerLink="/products"
-      routerLinkActive="active">
-      Products
-    </a>
+      <!-- Customer Navigation -->
+      @if (isCustomer) {
 
-    <a
-      routerLink="/login"
-      routerLinkActive="active">
-      Login
-    </a>
+        <a routerLink="/home" routerLinkActive="active">
+          Home
+        </a>
 
-    <a
-      routerLink="/cart"
-      routerLinkActive="active">
-      Cart 🛒
-    </a>
+        <a routerLink="/products" routerLinkActive="active">
+          Products
+        </a>
 
-  </nav>
+        <a routerLink="/cart" routerLinkActive="active">
+          Cart 🛒
+        </a>
 
-</header>
+      }
 
-<!-- Page Content -->
+      <!-- Admin Navigation -->
+      @if (isAdmin) {
+
+        <a routerLink="/admin/dashboard" routerLinkActive="active">
+          Dashboard
+        </a>
+
+        <a routerLink="/admin/products" routerLinkActive="active">
+          Products
+        </a>
+
+        <a routerLink="/admin/categories" routerLinkActive="active">
+          Categories
+        </a>
+
+        <a routerLink="/admin/customers" routerLinkActive="active">
+  Customers
+</a>
+
+      }
+
+      <button type="button" class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+
+    </nav>
+
+  </header>
+
+}
+
 <main class="main-content">
-
   <router-outlet></router-outlet>
-
 </main>

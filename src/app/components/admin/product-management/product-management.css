@@ -1,51 +1,174 @@
-.edit-btn {
-  background-color: #f59e0b;
-  color: white;
-  padding: 8px 14px;
-  margin: 3px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
+/* Main Container */
+.admin-container {
+  padding: 30px;
+  background-color: #f4f6fb;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
 }
 
-.edit-btn:hover {
-  background-color: #d97706;
+.admin-container h2 {
+  color: #25234a;
+  font-size: 28px;
+  margin-bottom: 25px;
+}
+
+.admin-container h3 {
+  color: #333;
+  margin-bottom: 20px;
+}
+
+/* Form Container */
+.form-container {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  margin-bottom: 30px;
+}
+
+.form-container form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 20px;
+}
+
+.form-container label {
+  font-weight: 600;
+  color: #444;
+  align-self: end;
+}
+
+.form-container input,
+.form-container textarea,
+.form-container select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.form-container textarea {
+  min-height: 45px;
+  resize: vertical;
+}
+
+.form-container input:focus,
+.form-container textarea:focus,
+.form-container select:focus {
+  outline: none;
+  border-color: #6554c0;
+  box-shadow: 0 0 4px rgba(101, 84, 192, 0.3);
+}
+
+/* Buttons */
+.form-container button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #6554c0;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.form-container button:hover {
+  background: #5140a5;
+}
+
+.form-container button:disabled {
+  background: #aaa;
+  cursor: not-allowed;
+}
+
+.form-container .cancel-btn {
+  background: #6b7280;
+}
+
+/* Product List */
+.products-list {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+}
+
+.products-list table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.products-list th {
+  background: #6554c0;
+  color: white;
+  padding: 14px;
+  text-align: left;
+}
+
+.products-list td {
+  padding: 13px;
+  border-bottom: 1px solid #eee;
+}
+
+.products-list tr:hover {
+  background: #f7f6fc;
+}
+
+/* Edit and Delete */
+.edit-btn,
+.delete-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 5px;
+  color: white;
+  cursor: pointer;
+  margin-right: 6px;
+}
+
+.edit-btn {
+  background: #2563eb;
 }
 
 .delete-btn {
-  background-color: #dc2626;
-  color: white;
-  padding: 8px 14px;
-  margin: 3px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
+  background: #dc3545;
+}
+
+.edit-btn:hover {
+  background: #1d4ed8;
 }
 
 .delete-btn:hover {
-  background-color: #b91c1c;
+  background: #b91c1c;
 }
 
-.cancel-btn {
-  background-color: #64748b;
-  color: white;
-  margin-top: 5px;
+/* Messages */
+.success-message {
+  color: #15803d;
+  font-weight: 600;
+  margin-top: 15px;
 }
 
-.cancel-btn:hover {
-  background-color: #475569;
+.error-message {
+  color: #dc2626;
+  font-weight: 600;
+  margin-top: 15px;
 }
 
-td {
-  vertical-align: middle;
-}
-
+/* Responsive Design */
 @media (max-width: 768px) {
-  .products-list {
-    overflow-x: auto;
+  .admin-container {
+    padding: 15px;
   }
 
-  table {
+  .form-container form {
+    grid-template-columns: 1fr;
+  }
+
+  .products-list table {
     min-width: 650px;
   }
 }

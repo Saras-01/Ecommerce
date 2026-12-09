@@ -1,0 +1,123 @@
+<div class="customer-management">
+
+  <h2>Customer Management</h2>
+
+  <p>View and manage registered ShopEase customers.</p>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Navigation Buttons -->
+  <div class="customer-actions">
+
+    <button
+      (click)="loadCustomers()"
+      [class.active]="activeTab === 'all'">
+      All Customers
+    </button>
+
+    <button
+      (click)="loadPendingCustomers()"
+      [class.active]="activeTab === 'pending'">
+      Pending Customers
+    </button>
+
+  </div>
+
+  <!-- Loading Message -->
+  <div *ngIf="isLoading">
+    Loading customers...
+  </div>
+
+  <!-- All Customers -->
+  <div *ngIf="!isLoading && activeTab === 'all'">
+
+    <h3>Registered Customers</h3>
+
+    <table *ngIf="customers.length > 0">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Approval Status</th>
+          <th>Account Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let customer of customers">
+
+          <td>{{ customer.userId }}</td>
+          <td>{{ customer.name }}</td>
+          <td>{{ customer.email }}</td>
+
+          <td>
+            {{ customer.isApproved ? 'Approved' : 'Pending' }}
+          </td>
+
+          <td>
+            {{ customer.isActive ? 'Active' : 'Inactive' }}
+          </td>
+
+        </tr>
+      </tbody>
+
+    </table>
+
+    <p *ngIf="customers.length === 0">
+      No customers available.
+    </p>
+
+  </div>
+
+  <!-- Pending Customers -->
+  <div *ngIf="!isLoading && activeTab === 'pending'">
+
+    <h3>Pending Customer Approvals</h3>
+
+    <table *ngIf="pendingCustomers.length > 0">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let customer of pendingCustomers">
+
+          <td>{{ customer.userId }}</td>
+          <td>{{ customer.name }}</td>
+          <td>{{ customer.email }}</td>
+
+          <td>
+            <button
+              (click)="approveCustomer(customer.userId)">
+              Approve
+            </button>
+          </td>
+
+        </tr>
+      </tbody>
+
+    </table>
+
+    <p *ngIf="pendingCustomers.length === 0">
+      No pending customers available.
+    </p>
+
+  </div>
+
+</div>

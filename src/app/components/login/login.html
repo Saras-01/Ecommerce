@@ -3,8 +3,8 @@
   <div class="login-card">
 
     <div class="login-header">
-      <h1>Welcome Back!</h1>
-      <p>Login to your ShopEase account</p>
+      <h1>Welcome to ShopEase!</h1>
+      <p>Login to your account</p>
     </div>
 
     <form (ngSubmit)="login()" #loginForm="ngForm">
@@ -36,10 +36,6 @@
         {{ errorMessage }}
       </p>
 
-      <p *ngIf="successMessage" class="success-message">
-        {{ successMessage }}
-      </p>
-
       <button
         type="submit"
         class="login-btn"
@@ -53,7 +49,7 @@
 
     <p class="register-text">
       Don't have an account?
-      <a routerLink="/register">Register</a>
+      <a routerLink="/register">Register here</a>
     </p>
 
   </div>

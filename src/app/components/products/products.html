@@ -1,11 +1,20 @@
 <section class="products-container">
+
   <h2>Our Products</h2>
+
+  @if (successMessage) {
+    <p class="success-message">{{ successMessage }}</p>
+  }
+
+  @if (isLoading) {
+    <p>Loading products...</p>
+  }
 
   @if (errorMessage) {
     <p class="error-message">{{ errorMessage }}</p>
   }
 
-  @if (products.length > 0) {
+  @if (!isLoading && !errorMessage && products.length > 0) {
     <div class="products-grid">
       @for (product of products; track product.productId) {
         <app-product-card
@@ -14,7 +23,10 @@
         </app-product-card>
       }
     </div>
-  } @else if (!errorMessage) {
+  }
+
+  @if (!isLoading && !errorMessage && products.length === 0) {
     <p>No products available.</p>
   }
+
 </section>
