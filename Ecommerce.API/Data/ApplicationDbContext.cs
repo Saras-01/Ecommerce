@@ -5,46 +5,47 @@ namespace Ecommerce.API.Data;
 
 public class ApplicationDbContext : DbContext
 {
-    public ApplicationDbContext(
-        DbContextOptions<ApplicationDbContext> options)
-        : base(options)
-    {
-    }
+  public ApplicationDbContext(
+      DbContextOptions<ApplicationDbContext> options)
+      : base(options)
+  {
+  }
 
-    // Database tables
-    public DbSet<Category> Categories { get; set; }
+  // Database tables
+  public DbSet<Category> Categories { get; set; }
+
   public DbSet<Product> Products { get; set; }
+
   public DbSet<User> Users { get; set; }
 
-  // Entity configurations
+  public DbSet<Cart> Carts { get; set; }
+
+  public DbSet<CartItem> CartItems { get; set; }
+
   protected override void OnModelCreating(ModelBuilder modelBuilder)
+  {
+    base.OnModelCreating(modelBuilder);
+
+    // Category Configuration
+    modelBuilder.Entity<Category>(entity =>
     {
-        base.OnModelCreating(modelBuilder);
+      entity.HasKey(c => c.CategoryId);
 
-        // Category configuration
-        modelBuilder.Entity<Category>(entity =>
-        {
-            // Primary Key
-            entity.HasKey(c => c.CategoryId);
+      entity.Property(c => c.CategoryName)
+            .IsRequired()
+            .HasMaxLength(100);
 
-            // Category Name
-            entity.Property(c => c.CategoryName)
-                  .IsRequired()
-                  .HasMaxLength(100);
+      entity.HasIndex(c => c.CategoryName)
+            .IsUnique();
 
-            // Unique Category Name
-            entity.HasIndex(c => c.CategoryName)
-                  .IsUnique();
+      entity.Property(c => c.Description)
+            .HasMaxLength(500);
 
-            // Description
-            entity.Property(c => c.Description)
-                  .HasMaxLength(500);
+      entity.Property(c => c.IsActive)
+            .IsRequired();
+    });
 
-            // IsActive
-            entity.Property(c => c.IsActive)
-                  .IsRequired();
-        });
-
+    // Product Configuration
     modelBuilder.Entity<Product>(entity =>
     {
       entity.HasKey(p => p.ProductId);
@@ -71,7 +72,8 @@ public class ApplicationDbContext : DbContext
             .HasForeignKey(p => p.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
     });
-    // User configuration
+
+    // User Configuration
     modelBuilder.Entity<User>(entity =>
     {
       entity.HasKey(u => u.UserId);
@@ -99,5 +101,45 @@ public class ApplicationDbContext : DbContext
             .IsRequired();
     });
 
+    // Cart Configuration
+    modelBuilder.Entity<Cart>(entity =>
+    {
+      entity.HasKey(c => c.CartId);
+
+      // One User can have one Cart
+      entity.HasOne(c => c.User)
+            .WithOne()
+            .HasForeignKey<Cart>(c => c.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+      // Ensure one cart per user
+      entity.HasIndex(c => c.UserId)
+            .IsUnique();
+    });
+
+    // CartItem Configuration
+    modelBuilder.Entity<CartItem>(entity =>
+    {
+      entity.HasKey(ci => ci.CartItemId);
+
+      entity.Property(ci => ci.Quantity)
+            .IsRequired();
+
+      entity.Property(ci => ci.UnitPrice)
+            .HasColumnType("decimal(18,2)")
+            .IsRequired();
+
+      // One Cart can contain many CartItems
+      entity.HasOne(ci => ci.Cart)
+            .WithMany(c => c.CartItems)
+            .HasForeignKey(ci => ci.CartId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+      // One Product can appear in many CartItems
+      entity.HasOne(ci => ci.Product)
+            .WithMany()
+            .HasForeignKey(ci => ci.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
+    });
   }
 }
