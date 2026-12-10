@@ -23,4 +23,12 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EditorConfigFiles Remove="C:\Users\saras\source\repos\Ecommerce\Ecommerce.API\Ecommerce.API\Services\Interfaces\.editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="C:\Users\saras\source\repos\Ecommerce\Ecommerce.API\Ecommerce.API\.editorconfig" />
+  </ItemGroup>
+
 </Project>

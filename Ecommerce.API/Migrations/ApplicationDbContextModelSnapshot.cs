@@ -179,9 +179,6 @@ namespace Ecommerce.API.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("OrderId1")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("PaymentDate")
                         .HasColumnType("datetime2");
 
@@ -203,10 +200,6 @@ namespace Ecommerce.API.Migrations
                     b.HasKey("PaymentId");
 
                     b.HasIndex("OrderId");
-
-                    b.HasIndex("OrderId1")
-                        .IsUnique()
-                        .HasFilter("[OrderId1] IS NOT NULL");
 
                     b.HasIndex("TransactionId")
                         .IsUnique();
@@ -364,10 +357,6 @@ namespace Ecommerce.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Ecommerce.API.Models.Order", null)
-                        .WithOne("Payment")
-                        .HasForeignKey("Ecommerce.API.Models.Payment", "OrderId1");
-
                     b.Navigation("Order");
                 });
 
@@ -390,8 +379,6 @@ namespace Ecommerce.API.Migrations
             modelBuilder.Entity("Ecommerce.API.Models.Order", b =>
                 {
                     b.Navigation("OrderItems");
-
-                    b.Navigation("Payment");
 
                     b.Navigation("Payments");
                 });

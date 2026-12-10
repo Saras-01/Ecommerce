@@ -20,8 +20,6 @@ public class Order
   // Delivery information
   public string DeliveryAddress { get; set; } = string.Empty;
 
-
-  public Payment? Payment { get; set; }
   // Navigation property
   public ICollection<OrderItem> OrderItems { get; set; }
       = new List<OrderItem>();

@@ -26,8 +26,7 @@ builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderItemRepository, OrderItemRepository>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
-
-
+builder.Services.AddScoped<ICheckoutRepository, CheckoutRepository>();
 
 // Service registrations
 builder.Services.AddScoped<ICategoryService, CategoryService>();
@@ -40,6 +39,7 @@ builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IOrderItemService, OrderItemService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 
 // CORS configuration
 builder.Services.AddCors(options =>
