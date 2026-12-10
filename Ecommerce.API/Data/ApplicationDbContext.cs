@@ -18,8 +18,9 @@ public class ApplicationDbContext : DbContext
   public DbSet<CartItem> CartItems { get; set; }
   public DbSet<Order> Orders { get; set; }
   public DbSet<OrderItem> OrderItems { get; set; }
+  public DbSet<Payment> Payments { get; set; }
 
-  protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
     base.OnModelCreating(modelBuilder);
 
@@ -154,5 +155,31 @@ public class ApplicationDbContext : DbContext
     modelBuilder.Entity<OrderItem>()
         .Property(oi => oi.Subtotal)
         .HasPrecision(18, 2);
-  }
+
+        modelBuilder.Entity<Payment>()
+        .HasOne(p => p.Order)
+        .WithMany(o => o.Payments)
+        .HasForeignKey(p => p.OrderId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Payment>()
+            .Property(p => p.Amount)
+            .HasPrecision(18, 2);
+
+        modelBuilder.Entity<Payment>()
+            .Property(p => p.PaymentMethod)
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<Payment>()
+            .Property(p => p.PaymentStatus)
+            .HasMaxLength(30);
+
+        modelBuilder.Entity<Payment>()
+            .Property(p => p.TransactionId)
+            .HasMaxLength(100);
+
+        modelBuilder.Entity<Payment>()
+            .HasIndex(p => p.TransactionId)
+            .IsUnique();
+    }
 }

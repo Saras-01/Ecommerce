@@ -173,9 +173,13 @@ namespace Ecommerce.API.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PaymentId"));
 
                     b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("OrderId1")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("PaymentDate")
@@ -183,21 +187,31 @@ namespace Ecommerce.API.Migrations
 
                     b.Property<string>("PaymentMethod")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("PaymentStatus")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
-                    b.Property<string>("TransactionReference")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("TransactionId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("PaymentId");
 
-                    b.HasIndex("OrderId")
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("OrderId1")
+                        .IsUnique()
+                        .HasFilter("[OrderId1] IS NOT NULL");
+
+                    b.HasIndex("TransactionId")
                         .IsUnique();
 
-                    b.ToTable("Payment");
+                    b.ToTable("Payments");
                 });
 
             modelBuilder.Entity("Ecommerce.API.Models.Product", b =>
@@ -345,10 +359,14 @@ namespace Ecommerce.API.Migrations
             modelBuilder.Entity("Ecommerce.API.Models.Payment", b =>
                 {
                     b.HasOne("Ecommerce.API.Models.Order", "Order")
-                        .WithOne("Payment")
-                        .HasForeignKey("Ecommerce.API.Models.Payment", "OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .WithMany("Payments")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("Ecommerce.API.Models.Order", null)
+                        .WithOne("Payment")
+                        .HasForeignKey("Ecommerce.API.Models.Payment", "OrderId1");
 
                     b.Navigation("Order");
                 });
@@ -374,6 +392,8 @@ namespace Ecommerce.API.Migrations
                     b.Navigation("OrderItems");
 
                     b.Navigation("Payment");
+
+                    b.Navigation("Payments");
                 });
 #pragma warning restore 612, 618
         }
