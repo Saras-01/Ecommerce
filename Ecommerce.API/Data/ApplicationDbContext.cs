@@ -17,6 +17,7 @@ public class ApplicationDbContext : DbContext
   public DbSet<Cart> Carts { get; set; }
   public DbSet<CartItem> CartItems { get; set; }
   public DbSet<Order> Orders { get; set; }
+  public DbSet<OrderItem> OrderItems { get; set; }
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
@@ -134,5 +135,24 @@ public class ApplicationDbContext : DbContext
     .WithMany()
     .HasForeignKey(o => o.UserId)
     .OnDelete(DeleteBehavior.Restrict);
+    modelBuilder.Entity<OrderItem>()
+    .HasOne(oi => oi.Order)
+    .WithMany(o => o.OrderItems)
+    .HasForeignKey(oi => oi.OrderId)
+    .OnDelete(DeleteBehavior.Cascade);
+
+    modelBuilder.Entity<OrderItem>()
+        .HasOne(oi => oi.Product)
+        .WithMany()
+        .HasForeignKey(oi => oi.ProductId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    modelBuilder.Entity<OrderItem>()
+        .Property(oi => oi.UnitPrice)
+        .HasPrecision(18, 2);
+
+    modelBuilder.Entity<OrderItem>()
+        .Property(oi => oi.Subtotal)
+        .HasPrecision(18, 2);
   }
 }
