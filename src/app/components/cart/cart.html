@@ -1,17 +1,21 @@
-
 <section class="cart-container">
 
   <h1>Your Shopping Cart</h1>
 
   @if (cartItems.length === 0) {
+
     <div class="cart-card">
+
       <h2>Your cart is empty</h2>
+
       <p>Add some products to continue shopping.</p>
 
       <a routerLink="/products" class="continue-btn">
         Continue Shopping
       </a>
+
     </div>
+
   } @else {
 
     <div class="cart-content">
@@ -20,11 +24,15 @@
       <div class="cart-items">
 
         @for (item of cartItems; track item.cartItemId) {
+
           <div class="cart-item">
 
             <div class="product-details">
+
               <h3>{{ item.productName }}</h3>
+
               <p>Price: ₹{{ item.unitPrice }}</p>
+
             </div>
 
             <!-- Quantity Controls -->
@@ -47,10 +55,12 @@
 
             </div>
 
+            <!-- Item Subtotal -->
             <p class="item-total">
               ₹{{ item.subTotal }}
             </p>
 
+            <!-- Remove Item -->
             <button
               type="button"
               class="remove-btn"
@@ -59,6 +69,7 @@
             </button>
 
           </div>
+
         }
 
       </div>
@@ -68,10 +79,33 @@
 
         <h2>Order Summary</h2>
 
-        <p>Total Items: {{ totalItems }}</p>
+        <div class="summary-row">
 
-        <h3>Subtotal: ₹{{ subtotal }}</h3>
+          <span>Total Items</span>
 
+          <strong>{{ totalItems }}</strong>
+
+        </div>
+
+        <div class="summary-row">
+
+          <span>Subtotal</span>
+
+          <strong>₹{{ subtotal }}</strong>
+
+        </div>
+
+        <hr>
+
+        <div class="summary-total">
+
+          <span>Total Amount</span>
+
+          <strong>₹{{ subtotal }}</strong>
+
+        </div>
+
+        <!-- Summary Actions -->
         <div class="summary-actions">
 
           <button
@@ -81,8 +115,16 @@
             Clear Cart
           </button>
 
-          <a routerLink="/products" class="continue-btn">
+          <a
+            routerLink="/products"
+            class="continue-btn">
             Continue Shopping
+          </a>
+
+          <a
+            routerLink="/checkout"
+            class="checkout-btn">
+            Proceed to Checkout
           </a>
 
         </div>

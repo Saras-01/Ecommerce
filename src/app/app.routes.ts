@@ -5,6 +5,7 @@ import { Products } from './components/products/products';
 import { Login } from './components/login/login';
 import { Register } from './components/register/register';
 import { Cart } from './components/cart/cart';
+import { Checkout } from './components/checkout/checkout';
 
 import { AdminDashboard } from './components/admin/admin-dashboard/admin-dashboard';
 import { ProductManagement } from './components/admin/product-management/product-management';
@@ -26,6 +27,11 @@ export const routes: Routes = [
   { path: 'home', component: Home, canActivate: [customerGuard] },
   { path: 'products', component: Products, canActivate: [customerGuard] },
   { path: 'cart', component: Cart, canActivate: [customerGuard] },
+  {
+  path: 'checkout',
+  component: Checkout,
+  canActivate: [customerGuard]
+},
 
   // Admin routes
   { path: 'admin/dashboard', component: AdminDashboard, canActivate: [adminGuard] },

@@ -1,0 +1,170 @@
+<section class="checkout-container">
+
+  <h1>Checkout</h1>
+
+  <div class="checkout-layout">
+
+    <!-- Delivery Information -->
+
+    <div class="checkout-form-card">
+
+      <h2>Delivery Information</h2>
+
+      <form
+        [formGroup]="checkoutForm"
+        (ngSubmit)="placeOrder()">
+
+        <div class="form-group">
+
+          <label for="deliveryAddress">
+            Delivery Address
+          </label>
+
+          <textarea
+            id="deliveryAddress"
+            formControlName="deliveryAddress"
+            rows="5"
+            placeholder="Enter your complete delivery address">
+          </textarea>
+
+          @if (
+            deliveryAddress?.touched &&
+            deliveryAddress?.hasError('required')
+          ) {
+            <small class="error">
+              Delivery address is required.
+            </small>
+          }
+
+          @if (
+            deliveryAddress?.touched &&
+            deliveryAddress?.hasError('minlength')
+          ) {
+            <small class="error">
+              Address must contain at least 5 characters.
+            </small>
+          }
+
+          @if (
+            deliveryAddress?.touched &&
+            deliveryAddress?.hasError('maxlength')
+          ) {
+            <small class="error">
+              Address cannot exceed 500 characters.
+            </small>
+          }
+
+          @if (
+            deliveryAddress?.touched &&
+            deliveryAddress?.hasError('pattern')
+          ) {
+            <small class="error">
+              Enter a valid delivery address.
+            </small>
+          }
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="paymentMethod">
+            Payment Method
+          </label>
+
+          <select
+            id="paymentMethod"
+            formControlName="paymentMethod">
+
+            <option value="UPI">UPI</option>
+
+            <option value="Card">Card</option>
+
+            <option value="NetBanking">
+              Net Banking
+            </option>
+
+            <option value="Wallet">Wallet</option>
+
+          </select>
+
+        </div>
+
+        @if (errorMessage) {
+
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+
+        }
+
+        <button
+          type="submit"
+          [disabled]="isSubmitting || cartItems.length === 0">
+
+          {{ isSubmitting ? 'Processing...' : 'Place Order' }}
+
+        </button>
+
+      </form>
+
+      <a routerLink="/cart" class="back-link">
+        Back to Cart
+      </a>
+
+    </div>
+
+    <!-- Order Summary -->
+
+    <div class="order-summary-card">
+
+      <h2>Order Summary</h2>
+
+      @for (item of cartItems; track item.cartItemId) {
+
+        <div class="summary-item">
+
+          <div>
+
+            <h3>{{ item.productName }}</h3>
+
+            <p>
+              Quantity: {{ item.quantity }}
+            </p>
+
+            <p>
+              Price: ₹{{ item.unitPrice }}
+            </p>
+
+          </div>
+
+          <strong>
+            ₹{{ item.subTotal }}
+          </strong>
+
+        </div>
+
+      }
+
+      <hr>
+
+      <div class="summary-total">
+
+        <span>Total Items</span>
+
+        <strong>{{ totalItems }}</strong>
+
+      </div>
+
+      <div class="summary-total">
+
+        <span>Total Amount</span>
+
+        <strong>₹{{ totalAmount }}</strong>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
