@@ -47,6 +47,7 @@ public class CheckoutService : ICheckoutService
                 "Invalid payment method.");
         }
 
+        // Begin database transaction
         await using var transaction =
             await _repository.BeginTransactionAsync();
 
@@ -165,13 +166,30 @@ public class CheckoutService : ICheckoutService
             // 11. Update order status
             order.OrderStatus = "Paid";
 
-            // 12. Clear customer cart
+            // 12. Prepare response items BEFORE clearing the cart
+            var responseItems = orderItems.Select(item =>
+            {
+                var cartItem = cart.CartItems.First(
+                    ci => ci.ProductId == item.ProductId);
+
+                return new CheckoutItemResponseDto
+                {
+                    ProductId = item.ProductId,
+                    ProductName = cartItem.Product!.ProductName,
+                    Quantity = item.Quantity,
+                    UnitPrice = item.UnitPrice,
+                    Subtotal = item.Subtotal
+                };
+
+            }).ToList();
+
+            // 13. Clear customer cart
             await _repository.ClearCartAsync(cart);
 
-            // 13. Save all changes
+            // 14. Save all changes
             await _repository.SaveChangesAsync();
 
-            // 14. Prepare response
+            // 15. Prepare checkout response
             var response = new CheckoutResponseDto
             {
                 OrderId = order.OrderId,
@@ -182,24 +200,10 @@ public class CheckoutService : ICheckoutService
                 DeliveryAddress = order.DeliveryAddress,
                 PaymentStatus = payment.PaymentStatus,
                 TransactionId = payment.TransactionId,
-
-                Items = orderItems.Select(item =>
-                {
-                    var cartItem = cart.CartItems.First(
-                        ci => ci.ProductId == item.ProductId);
-
-                    return new CheckoutItemResponseDto
-                    {
-                        ProductId = item.ProductId,
-                        ProductName = cartItem.Product!.ProductName,
-                        Quantity = item.Quantity,
-                        UnitPrice = item.UnitPrice,
-                        Subtotal = item.Subtotal
-                    };
-                }).ToList()
+                Items = responseItems
             };
 
-            // 15. Commit transaction
+            // 16. Commit transaction
             await transaction.CommitAsync();
 
             _logger.LogInformation(
