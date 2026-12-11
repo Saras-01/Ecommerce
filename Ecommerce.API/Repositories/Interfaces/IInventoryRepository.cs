@@ -14,4 +14,6 @@ public interface IInventoryRepository
     Task<Product?> AdjustStockAsync(
     int productId,
     int adjustmentQuantity);
+    Task<IEnumerable<Product>> GetLowStockProductsAsync(int threshold);
+    Task<IEnumerable<Product>> GetOutOfStockProductsAsync();
 }

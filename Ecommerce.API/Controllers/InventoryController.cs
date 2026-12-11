@@ -58,6 +58,29 @@ public class InventoryController : ControllerBase
         }
     }
 
+    // GET: api/inventory/low-stock
+    [HttpGet("low-stock")]
+    public async Task<IActionResult> GetLowStockProducts()
+    {
+        try
+        {
+            var products = await _inventoryService.GetLowStockProductsAsync(10);
+            return Ok(products);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    // GET: api/inventory/out-of-stock
+    [HttpGet("out-of-stock")]
+    public async Task<IActionResult> GetOutOfStockProducts()
+    {
+        var products = await _inventoryService.GetOutOfStockProductsAsync();
+        return Ok(products);
+    }
+
     // GET: api/inventory
     [HttpGet]
     public async Task<IActionResult> GetAllInventory()

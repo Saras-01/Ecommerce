@@ -62,4 +62,22 @@ public class InventoryRepository : IInventoryRepository
 
         return product;
     }
+    public async Task<IEnumerable<Product>> GetLowStockProductsAsync(int threshold)
+    {
+        return await _context.Products
+            .Include(p => p.Category)
+            .Where(p => p.StockQuantity > 0 &&
+                        p.StockQuantity <= threshold)
+            .AsNoTracking()
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<Product>> GetOutOfStockProductsAsync()
+    {
+        return await _context.Products
+            .Include(p => p.Category)
+            .Where(p => p.StockQuantity == 0)
+            .AsNoTracking()
+            .ToListAsync();
+    }
 }

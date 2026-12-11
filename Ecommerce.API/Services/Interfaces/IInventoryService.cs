@@ -14,4 +14,6 @@ public interface IInventoryService
     Task<InventoryResponseDto?> AdjustStockAsync(
     int productId,
     StockAdjustmentDto dto);
+    Task<IEnumerable<StockAlertDto>> GetLowStockProductsAsync(int threshold);
+    Task<IEnumerable<StockAlertDto>> GetOutOfStockProductsAsync();
 }

@@ -113,4 +113,32 @@ public class InventoryService : IInventoryService
             IsActive = updatedProduct.IsActive
         };
     }
+    public async Task<IEnumerable<StockAlertDto>> GetLowStockProductsAsync(int threshold)
+    {
+        if (threshold <= 0)
+            throw new ArgumentException("Threshold must be greater than zero.");
+
+        var products = await _inventoryRepository.GetLowStockProductsAsync(threshold);
+
+        return products.Select(p => new StockAlertDto
+        {
+            ProductId = p.ProductId,
+            ProductName = p.ProductName,
+            CategoryName = p.Category?.CategoryName,
+            StockQuantity = p.StockQuantity
+        });
+    }
+
+    public async Task<IEnumerable<StockAlertDto>> GetOutOfStockProductsAsync()
+    {
+        var products = await _inventoryRepository.GetOutOfStockProductsAsync();
+
+        return products.Select(p => new StockAlertDto
+        {
+            ProductId = p.ProductId,
+            ProductName = p.ProductName,
+            CategoryName = p.Category?.CategoryName,
+            StockQuantity = p.StockQuantity
+        });
+    }
 }
