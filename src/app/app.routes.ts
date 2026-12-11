@@ -6,6 +6,7 @@ import { Login } from './components/login/login';
 import { Register } from './components/register/register';
 import { Cart } from './components/cart/cart';
 import { Checkout } from './components/checkout/checkout';
+import { OrderConfirmation } from './components/order-confirmation/order-confirmation';
 
 import { AdminDashboard } from './components/admin/admin-dashboard/admin-dashboard';
 import { ProductManagement } from './components/admin/product-management/product-management';
@@ -30,6 +31,11 @@ export const routes: Routes = [
   {
   path: 'checkout',
   component: Checkout,
+  canActivate: [customerGuard]
+},
+{
+  path: 'order-confirmation',
+  component: OrderConfirmation,
   canActivate: [customerGuard]
 },
 

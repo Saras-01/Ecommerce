@@ -1,0 +1,140 @@
+<section class="confirmation-container">
+
+  @if (order) {
+
+    <!-- Success Message -->
+
+    <div class="success-card">
+
+      <div class="success-icon">
+        ✓
+      </div>
+
+      <h1>Order Placed Successfully!</h1>
+
+      <p class="success-message">
+        Thank you for shopping with us.
+        Your order has been confirmed.
+      </p>
+
+      <p class="order-id">
+        Order ID: #{{ order.orderId }}
+      </p>
+
+    </div>
+
+    <!-- Order Information -->
+
+    <div class="order-details-card">
+
+      <h2>Order Details</h2>
+
+      <div class="details-row">
+        <span>Order ID</span>
+        <strong>#{{ order.orderId }}</strong>
+      </div>
+
+      <div class="details-row">
+        <span>Order Date</span>
+        <strong>
+          {{ order.orderDate | date:'medium' }}
+        </strong>
+      </div>
+
+      <div class="details-row">
+        <span>Order Status</span>
+        <strong class="status">
+          {{ order.orderStatus }}
+        </strong>
+      </div>
+
+      <div class="details-row">
+        <span>Payment Status</span>
+        <strong class="payment-status">
+          {{ order.paymentStatus }}
+        </strong>
+      </div>
+
+      <div class="details-row">
+        <span>Transaction ID</span>
+        <strong class="transaction-id">
+          {{ order.transactionId }}
+        </strong>
+      </div>
+
+      <div class="details-row">
+        <span>Delivery Address</span>
+        <strong>
+          {{ order.deliveryAddress }}
+        </strong>
+      </div>
+
+    </div>
+
+    <!-- Purchased Products -->
+
+    <div class="order-items-card">
+
+      <h2>Purchased Products</h2>
+
+      @for (item of order.items; track item.productId) {
+
+        <div class="order-item">
+
+          <div class="product-info">
+
+            <h3>{{ item.productName }}</h3>
+
+            <p>Quantity: {{ item.quantity }}</p>
+
+            <p>Unit Price: ₹{{ item.unitPrice }}</p>
+
+          </div>
+
+          <strong class="item-subtotal">
+            ₹{{ item.subtotal }}
+          </strong>
+
+        </div>
+
+      }
+
+      <hr>
+
+      <div class="total-row">
+
+        <span>Total Amount</span>
+
+        <strong>₹{{ order.totalAmount }}</strong>
+
+      </div>
+
+    </div>
+
+    <!-- Navigation Buttons -->
+
+    <div class="confirmation-actions">
+
+      <button
+        type="button"
+        class="history-btn"
+        (click)="viewOrderHistory()">
+
+        View Order History
+
+      </button>
+
+      <button
+        type="button"
+        class="shopping-btn"
+        (click)="continueShopping()">
+
+        Continue Shopping
+
+      </button>
+
+    </div>
+
+  }
+
+</section>
