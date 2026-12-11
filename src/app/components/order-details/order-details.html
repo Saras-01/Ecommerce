@@ -1,26 +1,20 @@
-
 <section class="details-container">
 
   <h1>Order Details</h1>
 
   @if (isLoading) {
-
     <div class="message-card">
       Loading order details...
     </div>
-
   } @else if (errorMessage && !order) {
-
     <div class="error-message">
       {{ errorMessage }}
     </div>
-
   } @else if (order) {
 
     <div class="details-card">
 
       <div class="details-header">
-
         <h2>Order #{{ order.orderId }}</h2>
 
         <span class="status-badge"
@@ -31,88 +25,66 @@
           {{ order.orderStatus }}
 
         </span>
-
       </div>
 
       <hr>
 
       <div class="detail-row">
-
         <span>Order Date</span>
-
-        <strong>
-          {{ order.orderDate | date:'medium' }}
-        </strong>
-
+        <strong>{{ order.orderDate | date:'medium' }}</strong>
       </div>
 
       <div class="detail-row">
-
         <span>Order ID</span>
-
         <strong>#{{ order.orderId }}</strong>
-
       </div>
 
       <div class="detail-row">
-
         <span>Delivery Address</span>
-
         <strong>{{ order.deliveryAddress }}</strong>
-
       </div>
 
       <div class="detail-row">
-
         <span>Total Amount</span>
-
         <strong>
           {{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}
         </strong>
-
       </div>
 
       <div class="detail-row">
-
         <span>Order Status</span>
-
         <strong>{{ order.orderStatus }}</strong>
-
       </div>
 
+      <!-- Success message -->
       @if (successMessage) {
-
         <div class="success-message">
           {{ successMessage }}
         </div>
-
       }
 
-      @if (errorMessage) {
-
+      <!-- Error message -->
+      @if (errorMessage && order.orderStatus?.toLowerCase() !== 'cancelled') {
         <div class="error-message">
           {{ errorMessage }}
         </div>
-
       }
 
-      @if (order.orderStatus === 'Pending') {
+      <!-- Cancellation button -->
+      @if (
+        order.orderStatus?.toLowerCase() === 'pending' ||
+        order.orderStatus?.toLowerCase() === 'paid'
+      ) {
 
         <button
           type="button"
-          class="cancel-btn"
+          (click)="cancelOrder()"
           [disabled]="isCancelling"
-          (click)="cancelOrder()">
+          class="cancel-button">
 
           {{ isCancelling ? 'Cancelling...' : 'Cancel Order' }}
 
         </button>
-
-      } @else {
-
-        <p class="cancel-note">
-          This order cannot be cancelled.
-        </p>
 
       }
 

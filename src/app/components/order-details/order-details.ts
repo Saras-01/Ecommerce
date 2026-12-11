@@ -1,4 +1,3 @@
-
 import {
   Component,
   OnInit,
@@ -56,14 +55,11 @@ export class OrderDetails implements OnInit {
     );
 
     if (!Number.isInteger(orderId) || orderId <= 0) {
-
       this.errorMessage = 'Invalid order ID.';
       return;
-
     }
 
     this.loadOrder(orderId);
-
   }
 
   // Load individual order details
@@ -77,10 +73,8 @@ export class OrderDetails implements OnInit {
     this.orderService.getOrderById(orderId)
       .pipe(
         finalize(() => {
-
           this.isLoading = false;
           this.cdr.markForCheck();
-
         })
       )
       .subscribe({
@@ -92,7 +86,6 @@ export class OrderDetails implements OnInit {
           this.order = response;
 
           this.cdr.markForCheck();
-
         },
 
         error: (error) => {
@@ -104,11 +97,9 @@ export class OrderDetails implements OnInit {
             'Unable to retrieve order details.';
 
           this.cdr.markForCheck();
-
         }
 
       });
-
   }
 
   // Cancel an eligible order
@@ -116,15 +107,6 @@ export class OrderDetails implements OnInit {
 
     if (!this.order || this.isCancelling) {
       return;
-    }
-
-    if (this.order.orderStatus !== 'Pending') {
-
-      this.errorMessage =
-        'Only pending orders can be cancelled.';
-
-      return;
-
     }
 
     const confirmed = window.confirm(
@@ -135,13 +117,15 @@ export class OrderDetails implements OnInit {
       return;
     }
 
+    const orderId = this.order.orderId;
+
     this.isCancelling = true;
     this.errorMessage = '';
     this.successMessage = '';
 
     this.cdr.markForCheck();
 
-    this.orderService.cancelOrder(this.order.orderId)
+    this.orderService.cancelOrder(orderId)
       .pipe(
         finalize(() => {
 
@@ -158,10 +142,9 @@ export class OrderDetails implements OnInit {
             response.message || 'Order cancelled successfully.';
 
           // Reload order to get updated status
-          this.loadOrder(this.order!.orderId);
+          this.loadOrder(orderId);
 
           this.cdr.markForCheck();
-
         },
 
         error: (error) => {
@@ -173,11 +156,8 @@ export class OrderDetails implements OnInit {
             'Unable to cancel this order.';
 
           this.cdr.markForCheck();
-
         }
 
       });
-
   }
-
 }
