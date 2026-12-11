@@ -45,4 +45,21 @@ public class InventoryRepository : IInventoryRepository
 
         return product;
     }
+
+    public async Task<Product?> AdjustStockAsync(
+    int productId,
+    int adjustmentQuantity)
+    {
+        var product = await _context.Products
+            .FirstOrDefaultAsync(p => p.ProductId == productId);
+
+        if (product == null)
+            return null;
+
+        product.StockQuantity += adjustmentQuantity;
+
+        await _context.SaveChangesAsync();
+
+        return product;
+    }
 }

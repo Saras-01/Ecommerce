@@ -71,4 +71,46 @@ public class InventoryService : IInventoryService
             IsActive = product.IsActive
         };
     }
+    public async Task<InventoryResponseDto?> AdjustStockAsync(
+    int productId,
+    StockAdjustmentDto dto)
+    {
+        if (dto.AdjustmentQuantity == 0)
+        {
+            throw new ArgumentException(
+                "Adjustment quantity cannot be zero.");
+        }
+
+        var product = await _inventoryRepository
+            .GetInventoryByIdAsync(productId);
+
+        if (product == null)
+            return null;
+
+        int updatedStock =
+            product.StockQuantity + dto.AdjustmentQuantity;
+
+        if (updatedStock < 0)
+        {
+            throw new InvalidOperationException(
+                "Insufficient stock. Stock cannot become negative.");
+        }
+
+        var updatedProduct = await _inventoryRepository
+            .AdjustStockAsync(
+                productId,
+                dto.AdjustmentQuantity);
+
+        if (updatedProduct == null)
+            return null;
+
+        return new InventoryResponseDto
+        {
+            ProductId = updatedProduct.ProductId,
+            ProductName = updatedProduct.ProductName,
+            CategoryName = updatedProduct.Category?.CategoryName,
+            StockQuantity = updatedProduct.StockQuantity,
+            IsActive = updatedProduct.IsActive
+        };
+    }
 }

@@ -11,4 +11,7 @@ public interface IInventoryRepository
     Task<Product?> UpdateStockAsync(
         int productId,
         int stockQuantity);
+    Task<Product?> AdjustStockAsync(
+    int productId,
+    int adjustmentQuantity);
 }

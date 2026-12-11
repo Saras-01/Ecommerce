@@ -17,6 +17,47 @@ public class InventoryController : ControllerBase
         _inventoryService = inventoryService;
     }
 
+    // POST: api/inventory/5/adjust-stock
+    [HttpPost("{id:int}/adjust-stock")]
+    public async Task<IActionResult> AdjustStock(
+        int id,
+        StockAdjustmentDto dto)
+    {
+        try
+        {
+            var result = await _inventoryService
+                .AdjustStockAsync(id, dto);
+
+            if (result == null)
+            {
+                return NotFound(new
+                {
+                    message = "Product not found."
+                });
+            }
+
+            return Ok(new
+            {
+                message = "Stock adjusted successfully.",
+                inventory = result
+            });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
+    }
+
     // GET: api/inventory
     [HttpGet]
     public async Task<IActionResult> GetAllInventory()
