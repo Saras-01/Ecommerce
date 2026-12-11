@@ -6,7 +6,7 @@ import { CheckoutResponse } from '../../models/checkout';
 
 @Component({
   selector: 'app-order-confirmation',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
   templateUrl: './order-confirmation.html',
   styleUrl: './order-confirmation.css'
 })

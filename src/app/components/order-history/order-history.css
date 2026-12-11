@@ -1,0 +1,173 @@
+:host {
+  display: block;
+  font-family: Arial, sans-serif;
+}
+
+.orders-container {
+  min-height: 80vh;
+  padding: 45px 9%;
+  background: #faf9ff;
+  color: #25233a;
+}
+
+.orders-container h1 {
+  text-align: center;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #777;
+  margin-bottom: 35px;
+}
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.order-card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 18px;
+}
+
+.order-header h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.order-header p {
+  margin: 0;
+  color: #777;
+}
+
+.status-badge {
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #e8e8e8;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.status-badge.paid {
+  background: #d1f7df;
+  color: #198754;
+}
+
+.status-badge.pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.cancelled {
+  background: #ffe0e0;
+  color: #d93636;
+}
+
+.order-information {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 22px 0;
+}
+
+.order-information div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order-information span {
+  color: #777;
+  font-size: 14px;
+}
+
+.order-information strong {
+  overflow-wrap: anywhere;
+}
+
+.order-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.order-actions button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #6c4ce3;
+  color: white;
+  cursor: pointer;
+}
+
+.order-actions button:hover {
+  background: #5535c5;
+}
+
+.empty-orders,
+.message-card {
+  background: white;
+  padding: 40px;
+  text-align: center;
+  border-radius: 12px;
+}
+
+.empty-orders a {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 12px 20px;
+  background: #6c4ce3;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.error-message {
+  padding: 20px;
+  background: #ffe0e0;
+  color: #d93636;
+  border-radius: 8px;
+}
+
+.error-message button {
+  margin-left: 12px;
+  padding: 8px 15px;
+  cursor: pointer;
+}
+
+.back-shopping {
+  display: inline-block;
+  margin-top: 25px;
+  color: #6c4ce3;
+  text-decoration: none;
+}
+
+@media (max-width: 650px) {
+
+  .orders-container {
+    padding: 30px 5%;
+  }
+
+  .order-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .order-information {
+    grid-template-columns: 1fr;
+  }
+
+}

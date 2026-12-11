@@ -7,6 +7,8 @@ import { Register } from './components/register/register';
 import { Cart } from './components/cart/cart';
 import { Checkout } from './components/checkout/checkout';
 import { OrderConfirmation } from './components/order-confirmation/order-confirmation';
+import { OrderHistory } from './components/order-history/order-history';
+import { OrderDetails } from './components/order-details/order-details';
 
 import { AdminDashboard } from './components/admin/admin-dashboard/admin-dashboard';
 import { ProductManagement } from './components/admin/product-management/product-management';
@@ -36,6 +38,16 @@ export const routes: Routes = [
 {
   path: 'order-confirmation',
   component: OrderConfirmation,
+  canActivate: [customerGuard]
+},
+{
+  path: 'orders',
+  component: OrderHistory,
+  canActivate: [customerGuard]
+},
+{
+  path: 'order-details/:id',
+  component: OrderDetails,
   canActivate: [customerGuard]
 },
 

@@ -8,7 +8,7 @@ import { Product } from '../../models/product';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, ProductCard],
+  imports: [FormsModule],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

@@ -1,0 +1,107 @@
+<section class="orders-container">
+
+  <h1>My Orders</h1>
+
+  <p class="subtitle">
+    View and manage your previous orders.
+  </p>
+
+  @if (isLoading) {
+
+    <div class="message-card">
+      Loading your orders...
+    </div>
+
+  } @else if (errorMessage) {
+
+    <div class="error-message">
+      {{ errorMessage }}
+
+      <button type="button" (click)="loadOrders()">
+        Retry
+      </button>
+    </div>
+
+  } @else if (orders.length === 0) {
+
+    <div class="empty-orders">
+
+      <h2>No Orders Found</h2>
+
+      <p>You haven't placed any orders yet.</p>
+
+      <a routerLink="/products">
+        Start Shopping
+      </a>
+
+    </div>
+
+  } @else {
+
+    <div class="orders-list">
+
+      @for (order of orders; track order.orderId) {
+
+        <div class="order-card">
+
+          <div class="order-header">
+
+            <div>
+              <h2>Order #{{ order.orderId }}</h2>
+
+              <p>
+                {{ order.orderDate | date:'medium' }}
+              </p>
+            </div>
+
+            <span
+              class="status-badge"
+              [ngClass]="getStatusClass(order.orderStatus)">
+
+              {{ order.orderStatus }}
+
+            </span>
+
+          </div>
+
+          <div class="order-information">
+
+            <div>
+              <span>Total Amount</span>
+              <strong>
+                {{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Delivery Address</span>
+              <strong>{{ order.deliveryAddress }}</strong>
+            </div>
+
+          </div>
+
+          <div class="order-actions">
+
+            <button
+              type="button"
+              (click)="viewDetails(order.orderId)">
+
+              View Details
+
+            </button>
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+  <a routerLink="/products" class="back-shopping">
+    Continue Shopping
+  </a>
+
+</section>
