@@ -92,17 +92,37 @@ public class OrderService : IOrderService
     // Customer Order Cancellation
     public async Task<bool> CancelOrderAsync(int orderId, int userId)
     {
+        // Get the order with its order items, products and payments
         var order = await _orderRepository.GetByIdAsync(orderId);
 
-        // Check whether order exists and belongs to customer
-        if (order == null || order.UserId != userId)
+        // Check whether the order exists
+        if (order == null)
+        {
             return false;
+        }
 
-        // Only Pending orders can be cancelled
-        if (order.OrderStatus != "Pending")
+        // Ensure that the order belongs to the logged-in customer
+        if (order.UserId != userId)
+        {
             return false;
+        }
 
-        // Restore product stock
+        // Define the order statuses eligible for cancellation
+        var eligibleStatuses = new[]
+        {
+        "Pending",
+        "Paid"
+    };
+
+        // Check whether the order can be cancelled
+        if (!eligibleStatuses.Contains(
+            order.OrderStatus,
+            StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        // Restore product stock for every item in the order
         foreach (var item in order.OrderItems)
         {
             if (item.Product != null)
@@ -114,6 +134,13 @@ public class OrderService : IOrderService
         // Update order status
         order.OrderStatus = "Cancelled";
 
+        // Update payment status
+        foreach (var payment in order.Payments)
+        {
+            payment.PaymentStatus = "Cancelled";
+        }
+
+        // Save changes
         _orderRepository.Update(order);
 
         await _orderRepository.SaveChangesAsync();
