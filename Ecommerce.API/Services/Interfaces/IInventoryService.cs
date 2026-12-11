@@ -1,0 +1,14 @@
+﻿using Ecommerce.API.DTOs.Inventory;
+
+namespace Ecommerce.API.Services.Interfaces;
+
+public interface IInventoryService
+{
+    Task<IEnumerable<InventoryResponseDto>> GetAllInventoryAsync();
+
+    Task<InventoryResponseDto?> GetInventoryByIdAsync(int productId);
+
+    Task<InventoryResponseDto?> UpdateStockAsync(
+        int productId,
+        UpdateStockDto dto);
+}
