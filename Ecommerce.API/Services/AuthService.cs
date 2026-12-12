@@ -7,74 +7,91 @@ namespace Ecommerce.API.Services;
 
 public sealed class AuthService : IAuthService
 {
-  private readonly IUserRepository _userRepository;
-  private readonly IPasswordHasher _passwordHasher;
-  private readonly ITokenService _tokenService;
+    private readonly IUserRepository _userRepository;
+    private readonly IPasswordHasher _passwordHasher;
+    private readonly ITokenService _tokenService;
+    private readonly ILogger<AuthService> _logger;
 
-  public AuthService(
-      IUserRepository userRepository,
-      IPasswordHasher passwordHasher,
-      ITokenService tokenService)
-  {
-    _userRepository = userRepository;
-    _passwordHasher = passwordHasher;
-    _tokenService = tokenService;
-  }
-
-  public async Task RegisterAsync(RegisterDto request)
-  {
-    var email = request.Email.Trim().ToLowerInvariant();
-
-    // Check whether the email already exists
-    var existingUser = await _userRepository.GetByEmailAsync(email);
-
-    if (existingUser is not null)
+    public AuthService(
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher,
+        ITokenService tokenService,
+        ILogger<AuthService> logger)
     {
-      throw new InvalidOperationException(
-          "An account with this email already exists.");
+        _userRepository = userRepository;
+        _passwordHasher = passwordHasher;
+        _tokenService = tokenService;
+        _logger = logger;
     }
 
-    // Create a new customer account
-    var user = new User
+    public async Task RegisterAsync(RegisterDto request)
     {
-      Name = request.Name.Trim(),
-      Email = email,
-      PasswordHash = _passwordHasher.Hash(request.Password),
-      Role = "Customer",
-      IsActive = true,
-      IsApproved = false
-    };
+        var email = request.Email.Trim().ToLowerInvariant();
 
-    await _userRepository.CreateAsync(user);
-  }
+        var existingUser = await _userRepository.GetByEmailAsync(email);
 
-  public async Task<LoginResponseDto> LoginAsync(LoginDto request)
-  {
-    var email = request.Email.Trim().ToLowerInvariant();
+        if (existingUser is not null)
+        {
+            _logger.LogWarning(
+                "Registration failed because the account already exists.");
 
-    var user = await _userRepository.GetByEmailAsync(email);
+            throw new InvalidOperationException(
+                "An account with this email already exists.");
+        }
 
-    // Validate user credentials
-    if (user is null ||
-        !user.IsActive ||
-        !_passwordHasher.Verify(user.PasswordHash, request.Password))
-    {
-      throw new UnauthorizedAccessException(
-          "Invalid email or password.");
+        var user = new User
+        {
+            Name = request.Name.Trim(),
+            Email = email,
+            PasswordHash = _passwordHasher.Hash(request.Password),
+            Role = "Customer",
+            IsActive = true,
+            IsApproved = false
+        };
+
+        await _userRepository.CreateAsync(user);
+
+        _logger.LogInformation(
+            "Customer registration completed successfully. UserId: {UserId}",
+            user.UserId);
     }
 
-    // Check admin approval
-    if (user.Role == "Customer" && !user.IsApproved)
+    public async Task<LoginResponseDto> LoginAsync(LoginDto request)
     {
-      throw new UnauthorizedAccessException(
-          "Your account is waiting for admin approval.");
-    }
+        var email = request.Email.Trim().ToLowerInvariant();
 
-    // Generate JWT token only after approval
-    return _tokenService.CreateToken(
-        user.UserId.ToString(),
-        user.Name,
-        user.Email,
-        user.Role);
-  }
+        var user = await _userRepository.GetByEmailAsync(email);
+
+        if (user is null ||
+            !user.IsActive ||
+            !_passwordHasher.Verify(user.PasswordHash, request.Password))
+        {
+            _logger.LogWarning(
+                "Login failed due to invalid credentials.");
+
+            throw new UnauthorizedAccessException(
+                "Invalid email or password.");
+        }
+
+        if (user.Role == "Customer" && !user.IsApproved)
+        {
+            _logger.LogWarning(
+                "Login denied because customer approval is pending. UserId: {UserId}",
+                user.UserId);
+
+            throw new UnauthorizedAccessException(
+                "Your account is waiting for admin approval.");
+        }
+
+        _logger.LogInformation(
+            "User login successful. UserId: {UserId}, Role: {Role}",
+            user.UserId,
+            user.Role);
+
+        return _tokenService.CreateToken(
+            user.UserId.ToString(),
+            user.Name,
+            user.Email,
+            user.Role);
+    }
 }

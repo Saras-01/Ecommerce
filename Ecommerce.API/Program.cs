@@ -11,6 +11,14 @@ using Ecommerce.API.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configure structured logging
+builder.Logging.ClearProviders();
+
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
+
+builder.Logging.SetMinimumLevel(LogLevel.Information);
+
 builder.Services.AddControllers();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
