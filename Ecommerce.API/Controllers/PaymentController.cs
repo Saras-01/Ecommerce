@@ -19,7 +19,8 @@ public class PaymentController : ControllerBase
     }
 
     // POST: api/payment/order/1
-    [HttpPost("order/{orderId}")]
+    // Customer can process payment for their own order
+    [HttpPost("order/{orderId:int}")]
     [Authorize(Roles = "Customer")]
     public async Task<IActionResult> ProcessPayment(
         int orderId,
@@ -27,29 +28,39 @@ public class PaymentController : ControllerBase
     {
         try
         {
-            var userId = int.Parse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var userId = GetCurrentUserId();
+
+            if (userId == null)
+                return Unauthorized();
 
             var payment = await _paymentService.ProcessPaymentAsync(
                 orderId,
-                userId,
+                userId.Value,
                 dto);
 
             if (payment == null)
+            {
                 return NotFound(new
                 {
                     message = "Order not found."
                 });
+            }
 
             return Ok(payment);
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
         }
         catch (InvalidOperationException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
         }
         catch (UnauthorizedAccessException)
         {
@@ -58,34 +69,45 @@ public class PaymentController : ControllerBase
     }
 
     // GET: api/payment/my-payments
+    // Customer can view only their own payment history
     [HttpGet("my-payments")]
     [Authorize(Roles = "Customer")]
     public async Task<IActionResult> GetMyPayments()
     {
-        var userId = int.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = GetCurrentUserId();
 
-        var payments = await _paymentService.GetMyPaymentsAsync(userId);
+        if (userId == null)
+            return Unauthorized();
+
+        var payments = await _paymentService.GetMyPaymentsAsync(
+            userId.Value);
 
         return Ok(payments);
     }
 
     // GET: api/payment/1
-    [HttpGet("{id}")]
+    // Customer can view only their own payment
+    [HttpGet("{id:int}")]
     public async Task<IActionResult> GetPaymentById(int id)
     {
         try
         {
-            var userId = int.Parse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var userId = GetCurrentUserId();
 
-            var payment = await _paymentService.GetByIdAsync(id, userId);
+            if (userId == null)
+                return Unauthorized();
+
+            var payment = await _paymentService.GetByIdAsync(
+                id,
+                userId.Value);
 
             if (payment == null)
+            {
                 return NotFound(new
                 {
                     message = "Payment not found."
                 });
+            }
 
             return Ok(payment);
         }
@@ -96,7 +118,7 @@ public class PaymentController : ControllerBase
     }
 
     // GET: api/payment
-    // Admin only
+    // Admin can view all payments
     [HttpGet]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetAllPayments()
@@ -104,5 +126,17 @@ public class PaymentController : ControllerBase
         var payments = await _paymentService.GetAllAsync();
 
         return Ok(payments);
+    }
+
+    // Retrieve authenticated user ID from JWT claims
+    private int? GetCurrentUserId()
+    {
+        var userIdClaim = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (int.TryParse(userIdClaim, out var userId))
+            return userId;
+
+        return null;
     }
 }
