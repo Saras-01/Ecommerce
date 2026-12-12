@@ -25,26 +25,31 @@ public class OrderController : ControllerBase
     public async Task<IActionResult> GetAllOrders()
     {
         var orders = await _orderService.GetAllAsync();
+
         return Ok(orders);
     }
 
     // GET: api/order/{id}
-    // Customer can view their own order; Admin can view any order
-    [HttpGet("{id}")]
+    // Admin can view any order; Customer can view only their own order
+    [HttpGet("{id:int}")]
     public async Task<IActionResult> GetOrderById(int id)
     {
-        var order = await _orderService.GetByIdAsync(id);
-
-        if (order == null)
-            return NotFound(new { message = "Order not found." });
-
-        var userId = int.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
         var isAdmin = User.IsInRole("Admin");
 
-        if (!isAdmin && order.UserId != userId)
-            return Forbid();
+        var userId = isAdmin ? null : GetCurrentUserId();
+
+        if (!isAdmin && userId == null)
+            return Unauthorized();
+
+        var order = await _orderService.GetByIdAsync(
+            id,
+            userId);
+
+        if (order == null)
+            return NotFound(new
+            {
+                message = "Order not found."
+            });
 
         return Ok(order);
     }
@@ -55,10 +60,13 @@ public class OrderController : ControllerBase
     [Authorize(Roles = "Customer")]
     public async Task<IActionResult> GetMyOrders()
     {
-        var userId = int.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = GetCurrentUserId();
 
-        var orders = await _orderService.GetByUserIdAsync(userId);
+        if (userId == null)
+            return Unauthorized();
+
+        var orders = await _orderService.GetByUserIdAsync(
+            userId.Value);
 
         return Ok(orders);
     }
@@ -67,24 +75,33 @@ public class OrderController : ControllerBase
     // Customer can create an order
     [HttpPost]
     [Authorize(Roles = "Customer")]
-    public async Task<IActionResult> CreateOrder(CreateOrderDto dto)
+    public async Task<IActionResult> CreateOrder(
+        CreateOrderDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.DeliveryAddress))
+        {
             return BadRequest(new
             {
                 message = "Delivery address is required."
             });
+        }
 
         if (dto.TotalAmount <= 0)
+        {
             return BadRequest(new
             {
                 message = "Total amount must be greater than zero."
             });
+        }
 
-        var userId = int.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = GetCurrentUserId();
 
-        var order = await _orderService.CreateAsync(dto, userId);
+        if (userId == null)
+            return Unauthorized();
+
+        var order = await _orderService.CreateAsync(
+            dto,
+            userId.Value);
 
         return CreatedAtAction(
             nameof(GetOrderById),
@@ -93,19 +110,22 @@ public class OrderController : ControllerBase
     }
 
     // PUT: api/order/{id}
-    // Admin can update order status and address
-    [HttpPut("{id}")]
+    // Admin can update order
+    [HttpPut("{id:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateOrder(
-        int id, UpdateOrderDto dto)
+        int id,
+        UpdateOrderDto dto)
     {
         var updated = await _orderService.UpdateAsync(id, dto);
 
         if (!updated)
+        {
             return NotFound(new
             {
                 message = "Order not found."
             });
+        }
 
         return Ok(new
         {
@@ -114,16 +134,19 @@ public class OrderController : ControllerBase
     }
 
     // PUT: api/order/cancel/{id}
-    // Customer can cancel their own Pending order
-    [HttpPut("cancel/{id}")]
+    // Customer can cancel their own order
+    [HttpPut("cancel/{id:int}")]
     [Authorize(Roles = "Customer")]
     public async Task<IActionResult> CancelOrder(int id)
     {
-        var userId = int.Parse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var userId = GetCurrentUserId();
+
+        if (userId == null)
+            return Unauthorized();
 
         var cancelled = await _orderService.CancelOrderAsync(
-            id, userId);
+            id,
+            userId.Value);
 
         if (!cancelled)
         {
@@ -141,21 +164,35 @@ public class OrderController : ControllerBase
 
     // DELETE: api/order/{id}
     // Admin only
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteOrder(int id)
     {
         var deleted = await _orderService.DeleteAsync(id);
 
         if (!deleted)
+        {
             return NotFound(new
             {
                 message = "Order not found."
             });
+        }
 
         return Ok(new
         {
             message = "Order deleted successfully."
         });
+    }
+
+    // Retrieve authenticated user ID from JWT claims
+    private int? GetCurrentUserId()
+    {
+        var userIdClaim = User.FindFirstValue(
+            ClaimTypes.NameIdentifier);
+
+        if (int.TryParse(userIdClaim, out var userId))
+            return userId;
+
+        return null;
     }
 }

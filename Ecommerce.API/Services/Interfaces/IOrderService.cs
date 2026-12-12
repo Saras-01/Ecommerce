@@ -4,7 +4,9 @@ namespace Ecommerce.API.Services.Interfaces;
 
 public interface IOrderService
 {
-    Task<OrderResponseDto?> GetByIdAsync(int orderId);
+    Task<OrderResponseDto?> GetByIdAsync(
+    int orderId,
+    int? userId = null);
 
     Task<IEnumerable<OrderResponseDto>> GetAllAsync();
 
