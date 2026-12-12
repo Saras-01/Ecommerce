@@ -7,10 +7,13 @@ using Ecommerce.API.Repositories;
 using Ecommerce.API.Repositories.Interfaces;
 using Ecommerce.API.Services;
 using Ecommerce.API.Services.Interfaces;
+using Ecommerce.API.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
 // Database configuration
@@ -92,6 +95,8 @@ builder.Services.AddAuthentication(options =>
 });
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 // Run database migrations and seed the Admin account
 if (app.Environment.IsDevelopment())
