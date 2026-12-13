@@ -10,10 +10,12 @@ import { OrderConfirmation } from './components/order-confirmation/order-confirm
 import { OrderHistory } from './components/order-history/order-history';
 import { OrderDetails } from './components/order-details/order-details';
 
+
 import { AdminDashboard } from './components/admin/admin-dashboard/admin-dashboard';
 import { ProductManagement } from './components/admin/product-management/product-management';
 import { CategoryManagement } from './components/admin/category-management/category-management';
 import { CustomerManagement } from './components/admin/customer-management/customer-management';
+import { InventoryManagement } from './components/admin/inventory-management/inventory-management';
 
 import { authGuard } from './guards/auth-guard';
 import { adminGuard } from './guards/admin-guard';
@@ -55,6 +57,10 @@ export const routes: Routes = [
   { path: 'admin/dashboard', component: AdminDashboard, canActivate: [adminGuard] },
   { path: 'admin/products', component: ProductManagement, canActivate: [adminGuard] },
   { path: 'admin/categories', component: CategoryManagement, canActivate: [adminGuard] },
+  {
+  path: 'admin/inventory',
+  component: InventoryManagement
+},
 {
   path: 'admin/customers',
   component: CustomerManagement,

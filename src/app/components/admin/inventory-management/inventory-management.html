@@ -1,0 +1,128 @@
+<div class="inventory-container">
+
+  <h1>Inventory Management</h1>
+
+  <p>Monitor and manage your product stock.</p>
+
+  @if (loading()) {
+    <p>Loading inventory...</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (successMessage()) {
+    <p class="success">{{ successMessage() }}</p>
+  }
+
+  <div class="inventory-section">
+
+    <h2>Inventory Overview</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Available Stock</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (item of inventory(); track item.productId) {
+          <tr>
+            <td>{{ item.productId }}</td>
+            <td>{{ item.productName }}</td>
+            <td>{{ item.categoryName }}</td>
+            <td>{{ item.stockQuantity }}</td>
+            <td>
+              @if (item.stockQuantity === 0) {
+                <span class="out">Out of Stock</span>
+              } @else if (item.stockQuantity <= 10) {
+                <span class="low">Low Stock</span>
+              } @else {
+                <span class="available">Available</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No inventory records found.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+  </div>
+
+  <div class="inventory-section">
+
+    <h2>Adjust Stock</h2>
+
+    <form (ngSubmit)="adjustStock()">
+
+      <label>Product</label>
+
+      <select
+        name="productId"
+        [(ngModel)]="selectedProductId"
+        required>
+
+        <option [ngValue]="null">Select Product</option>
+
+        @for (item of inventory(); track item.productId) {
+          <option [ngValue]="item.productId">
+            {{ item.productName }}
+          </option>
+        }
+
+      </select>
+
+      <label>Adjustment Quantity</label>
+
+      <input
+        type="number"
+        name="adjustmentQuantity"
+        [(ngModel)]="adjustmentQuantity"
+        required
+        [min]="-1000000"
+        [max]="1000000"
+        placeholder="Positive to add, negative to reduce">
+
+      <button type="submit">Adjust Stock</button>
+
+    </form>
+
+  </div>
+
+  <div class="inventory-section">
+
+    <h2>Low Stock Products</h2>
+
+    @for (item of lowStockProducts(); track item.productId) {
+      <p>
+        {{ item.productName }} -
+        {{ item.stockQuantity }} units remaining
+      </p>
+    } @empty {
+      <p>No low-stock products.</p>
+    }
+
+  </div>
+
+  <div class="inventory-section">
+
+    <h2>Out of Stock Products</h2>
+
+    @for (item of outOfStockProducts(); track item.productId) {
+      <p>{{ item.productName }} - Out of Stock</p>
+    } @empty {
+      <p>No out-of-stock products.</p>
+    }
+
+  </div>
+
+</div>
