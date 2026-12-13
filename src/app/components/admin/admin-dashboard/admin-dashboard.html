@@ -1,77 +1,162 @@
 <section class="dashboard-container">
 
+  <!-- Dashboard Header -->
   <div class="dashboard-header">
+
     <h1>Admin Dashboard</h1>
+
     <p>Manage your ShopEase store from one place.</p>
+
   </div>
 
-  @if (loading()) {
-    <p class="loading">Loading dashboard...</p>
-  }
 
-  @if (errorMessage()) {
-    <p class="error">{{ errorMessage() }}</p>
+  <!-- Dashboard Summary -->
+  <div class="summary-section">
 
-    <button (click)="loadDashboard()">
-      Retry
-    </button>
-  }
+    <h2>Dashboard Overview</h2>
 
-  @if (!loading() && !errorMessage() && dashboard()) {
+    @if (loading()) {
 
-    <div class="summary-grid">
+      <p class="loading">Loading dashboard summary...</p>
 
-      <div class="summary-card sales">
-        <h3>Total Sales</h3>
-        <h2>{{ totalSales() | currency:'INR' }}</h2>
+    }
+
+    @if (errorMessage()) {
+
+      <div class="error-message">
+
+        {{ errorMessage() }}
+
+        <button (click)="loadDashboard()">
+          Retry
+        </button>
+
       </div>
 
-      <div class="summary-card orders">
-        <h3>Total Orders</h3>
-        <h2>{{ totalOrders() }}</h2>
+    }
+
+    @if (dashboard(); as summary) {
+
+      <div class="summary-grid">
+
+        <!-- Total Sales -->
+        <div class="summary-card sales-card">
+
+          <h3>Total Sales</h3>
+
+          <h2>
+            {{ summary.totalSales | currency:'INR' }}
+          </h2>
+
+        </div>
+
+
+        <!-- Total Orders -->
+        <div class="summary-card orders-card">
+
+          <h3>Total Orders</h3>
+
+          <h2>
+            {{ summary.totalOrders }}
+          </h2>
+
+        </div>
+
+
+        <!-- Total Products -->
+        <div class="summary-card products-card">
+
+          <h3>Total Products</h3>
+
+          <h2>
+            {{ summary.totalProducts }}
+          </h2>
+
+        </div>
+
+
+        <!-- Total Customers -->
+        <div class="summary-card customers-card">
+
+          <h3>Total Customers</h3>
+
+          <h2>
+            {{ summary.totalCustomers }}
+          </h2>
+
+        </div>
+
       </div>
 
-      <div class="summary-card products">
-        <h3>Total Products</h3>
-        <h2>{{ totalProducts() }}</h2>
+    }
+
+  </div>
+
+
+  <!-- Management Section -->
+  <div class="management-section">
+
+    <h2>Management</h2>
+
+    <div class="dashboard-grid">
+
+      <!-- Product Management -->
+      <div class="dashboard-card">
+
+        <h2>Product Management</h2>
+
+        <p>Add, update, view and delete products.</p>
+
+        <a routerLink="/admin/products" class="dashboard-btn">
+          Manage Products
+        </a>
+
       </div>
 
-      <div class="summary-card customers">
-        <h3>Total Customers</h3>
-        <h2>{{ totalCustomers() }}</h2>
+
+      <!-- Category Management -->
+      <div class="dashboard-card">
+
+        <h2>Category Management</h2>
+
+        <p>Manage product categories.</p>
+
+        <a routerLink="/admin/categories" class="dashboard-btn">
+          Manage Categories
+        </a>
+
       </div>
 
-    </div>
 
-  }
+      <!-- Customer Management -->
+      <div class="dashboard-card">
 
-  <div class="dashboard-grid">
+        <h2>Customer Management</h2>
 
-    <div class="dashboard-card">
-      <h2>Product Management</h2>
-      <p>Add, update, view and delete products.</p>
+        <p>View, approve and manage customer accounts.</p>
 
-      <a routerLink="/admin/products" class="dashboard-btn">
-        Manage Products
-      </a>
-    </div>
+        <a routerLink="/admin/customers" class="dashboard-btn">
+          Manage Customers
+        </a>
 
-    <div class="dashboard-card">
-      <h2>Category Management</h2>
-      <p>Manage product categories.</p>
+      </div>
 
-      <a routerLink="/admin/categories" class="dashboard-btn">
-        Manage Categories
-      </a>
-    </div>
 
-    <div class="dashboard-card">
-      <h2>Customer Management</h2>
-      <p>View, approve and manage customer accounts.</p>
+      <!-- Inventory Management -->
+      <div class="dashboard-card">
 
-      <a routerLink="/admin/customers" class="dashboard-btn">
-        Manage Customers
-      </a>
+        <h2>Inventory Management</h2>
+
+        <p>
+          Monitor product stock, adjust inventory and manage low-stock alerts.
+        </p>
+
+        <a routerLink="/admin/inventory" class="dashboard-btn">
+          Manage Inventory
+        </a>
+
+      </div>
+
     </div>
 
   </div>

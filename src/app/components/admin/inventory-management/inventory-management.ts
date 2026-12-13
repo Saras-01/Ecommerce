@@ -3,50 +3,58 @@ import {
   OnInit,
   signal,
   computed,
-  effect,
   inject
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
+import { Store } from '@ngrx/store';
+import { toSignal } from '@angular/core/rxjs-interop';
+
 import { InventoryService } from '../../../services/inventory';
 
 import { Inventory } from '../../../models/inventory';
 import { StockAlert } from '../../../models/stock-alert';
 
+import { InventoryState } from '../../../store/inventory/inventory.state';
+
+import * as InventoryActions from '../../../store/inventory/inventory.actions';
+
+interface AppState {
+  inventory: InventoryState;
+}
+
 @Component({
   selector: 'app-inventory-management',
-  imports: [
-    CommonModule,
-    FormsModule
-  ],
+  imports: [CommonModule, FormsModule],
   templateUrl: './inventory-management.html',
   styleUrl: './inventory-management.css'
 })
 export class InventoryManagement implements OnInit {
 
+  private store = inject(Store<AppState>);
+
   private inventoryService = inject(InventoryService);
 
-  // ==============================
-  // SIGNALS
-  // ==============================
+  // NgRx Store State
 
-  inventory = signal<Inventory[]>([]);
+  inventory = toSignal(
+    this.store.select(state => state.inventory.inventory),
+    { initialValue: [] as Inventory[] }
+  );
 
-  lowStockProducts = signal<StockAlert[]>([]);
+  loading = toSignal(
+    this.store.select(state => state.inventory.loading),
+    { initialValue: false }
+  );
 
-  outOfStockProducts = signal<StockAlert[]>([]);
+  errorMessage = toSignal(
+    this.store.select(state => state.inventory.error),
+    { initialValue: null as string | null }
+  );
 
-  loading = signal<boolean>(false);
-
-  errorMessage = signal<string>('');
-
-  successMessage = signal<string>('');
-
-  // ==============================
-  // COMPUTED SIGNALS
-  // ==============================
+  // Computed Signals
 
   totalProducts = computed(
     () => this.inventory().length
@@ -59,42 +67,19 @@ export class InventoryManagement implements OnInit {
     )
   );
 
-  lowStockCount = computed(
-    () => this.lowStockProducts().length
-  );
+  // Local Signals for Stock Alerts
 
-  outOfStockCount = computed(
-    () => this.outOfStockProducts().length
-  );
+  lowStockProducts = signal<StockAlert[]>([]);
 
-  // ==============================
-  // FORM DATA
-  // ==============================
+  outOfStockProducts = signal<StockAlert[]>([]);
+
+  successMessage = signal<string>('');
+
+  // Form Data
 
   selectedProductId: number | null = null;
 
   adjustmentQuantity: number | null = null;
-
-  // ==============================
-  // CONSTRUCTOR - EFFECT
-  // ==============================
-
-  constructor() {
-
-    effect(() => {
-
-      console.log(
-        'Inventory state updated:',
-        this.inventory().length
-      );
-
-    });
-
-  }
-
-  // ==============================
-  // INITIALIZATION
-  // ==============================
 
   ngOnInit(): void {
 
@@ -106,97 +91,55 @@ export class InventoryManagement implements OnInit {
 
   }
 
-  // ==============================
-  // LOAD INVENTORY
-  // ==============================
+  // Load Inventory Through NgRx
 
   loadInventory(): void {
 
-    this.loading.set(true);
-
-    this.errorMessage.set('');
-
-    this.inventoryService.getAllInventory().subscribe({
-
-      next: (response) => {
-
-        this.inventory.set(response);
-
-        this.loading.set(false);
-
-      },
-
-      error: (error) => {
-
-        console.error('Inventory loading failed:', error);
-
-        this.errorMessage.set(
-          'Unable to load inventory.'
-        );
-
-        this.loading.set(false);
-
-      }
-
-    });
+    this.store.dispatch(
+      InventoryActions.loadInventory()
+    );
 
   }
 
-  // ==============================
-  // LOAD LOW STOCK
-  // ==============================
+  // Load Low Stock Products
 
   loadLowStock(): void {
 
     this.inventoryService.getLowStockProducts().subscribe({
 
-      next: (response) => {
-
+      next: response => {
         this.lowStockProducts.set(response);
-
       },
 
-      error: (error) => {
-
-        console.error(error);
-
+      error: error => {
+        console.error('Low stock loading failed:', error);
       }
 
     });
 
   }
 
-  // ==============================
-  // LOAD OUT OF STOCK
-  // ==============================
+  // Load Out of Stock Products
 
   loadOutOfStock(): void {
 
     this.inventoryService.getOutOfStockProducts().subscribe({
 
-      next: (response) => {
-
+      next: response => {
         this.outOfStockProducts.set(response);
-
       },
 
-      error: (error) => {
-
-        console.error(error);
-
+      error: error => {
+        console.error('Out of stock loading failed:', error);
       }
 
     });
 
   }
 
-  // ==============================
-  // ADJUST STOCK
-  // ==============================
+  // Adjust Stock Through NgRx
 
   adjustStock(): void {
-
-    this.errorMessage.set('');
 
     this.successMessage.set('');
 
@@ -205,49 +148,23 @@ export class InventoryManagement implements OnInit {
       this.adjustmentQuantity === null ||
       this.adjustmentQuantity === 0
     ) {
-
-      this.errorMessage.set(
-        'Please select a product and enter a valid adjustment quantity.'
-      );
-
       return;
-
     }
 
-    this.inventoryService.adjustStock(
-      this.selectedProductId,
-      this.adjustmentQuantity
-    ).subscribe({
+    this.store.dispatch(
+      InventoryActions.adjustStock({
+        productId: this.selectedProductId,
+        adjustmentQuantity: this.adjustmentQuantity
+      })
+    );
 
-      next: () => {
+    this.selectedProductId = null;
 
-        this.successMessage.set(
-          'Stock adjusted successfully.'
-        );
-
-        this.adjustmentQuantity = null;
-
-        this.selectedProductId = null;
-
-        this.refreshInventory();
-
-      },
-
-      error: (error) => {
-
-        this.errorMessage.set(
-          error.error?.message || 'Unable to adjust stock.'
-        );
-
-      }
-
-    });
+    this.adjustmentQuantity = null;
 
   }
 
-  // ==============================
-  // REFRESH INVENTORY
-  // ==============================
+  // Refresh Inventory
 
   refreshInventory(): void {
 

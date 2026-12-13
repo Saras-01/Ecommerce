@@ -1,11 +1,15 @@
-import { Component, OnInit, signal, computed, inject } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import {
+  Component,
+  OnInit,
+  signal,
+  inject
+} from '@angular/core';
 
 import { RouterLink } from '@angular/router';
+import { CurrencyPipe } from '@angular/common';
 
 import { DashboardService } from '../../../services/dashboard';
 import { DashboardSummary } from '../../../models/dashboard-summary';
-
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -23,22 +27,6 @@ export class AdminDashboard implements OnInit {
 
   errorMessage = signal<string>('');
 
-  totalOrders = computed(
-    () => this.dashboard()?.totalOrders ?? 0
-  );
-
-  totalProducts = computed(
-    () => this.dashboard()?.totalProducts ?? 0
-  );
-
-  totalCustomers = computed(
-    () => this.dashboard()?.totalCustomers ?? 0
-  );
-
-  totalSales = computed(
-    () => this.dashboard()?.totalSales ?? 0
-  );
-
   ngOnInit(): void {
     this.loadDashboard();
   }
@@ -46,23 +34,23 @@ export class AdminDashboard implements OnInit {
   loadDashboard(): void {
 
     this.loading.set(true);
+    this.errorMessage.set('');
 
     this.dashboardService.getDashboardSummary().subscribe({
 
       next: (response) => {
 
         this.dashboard.set(response);
-
         this.loading.set(false);
 
       },
 
       error: (error) => {
 
-        console.error('Dashboard loading failed:', error);
+        console.error('Dashboard API error:', error);
 
         this.errorMessage.set(
-          'Unable to load dashboard information.'
+          'Unable to load dashboard summary.'
         );
 
         this.loading.set(false);
