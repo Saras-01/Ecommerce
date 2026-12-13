@@ -5,30 +5,70 @@
     <p>Manage your ShopEase store from one place.</p>
   </div>
 
+  @if (loading()) {
+    <p class="loading">Loading dashboard...</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+
+    <button (click)="loadDashboard()">
+      Retry
+    </button>
+  }
+
+  @if (!loading() && !errorMessage() && dashboard()) {
+
+    <div class="summary-grid">
+
+      <div class="summary-card sales">
+        <h3>Total Sales</h3>
+        <h2>{{ totalSales() | currency:'INR' }}</h2>
+      </div>
+
+      <div class="summary-card orders">
+        <h3>Total Orders</h3>
+        <h2>{{ totalOrders() }}</h2>
+      </div>
+
+      <div class="summary-card products">
+        <h3>Total Products</h3>
+        <h2>{{ totalProducts() }}</h2>
+      </div>
+
+      <div class="summary-card customers">
+        <h3>Total Customers</h3>
+        <h2>{{ totalCustomers() }}</h2>
+      </div>
+
+    </div>
+
+  }
+
   <div class="dashboard-grid">
 
-    <!-- Product Management -->
     <div class="dashboard-card">
       <h2>Product Management</h2>
       <p>Add, update, view and delete products.</p>
+
       <a routerLink="/admin/products" class="dashboard-btn">
         Manage Products
       </a>
     </div>
 
-    <!-- Category Management -->
     <div class="dashboard-card">
       <h2>Category Management</h2>
       <p>Manage product categories.</p>
+
       <a routerLink="/admin/categories" class="dashboard-btn">
         Manage Categories
       </a>
     </div>
 
-    <!-- Customer Management -->
     <div class="dashboard-card">
       <h2>Customer Management</h2>
       <p>View, approve and manage customer accounts.</p>
+
       <a routerLink="/admin/customers" class="dashboard-btn">
         Manage Customers
       </a>
