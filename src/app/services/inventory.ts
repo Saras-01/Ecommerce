@@ -22,13 +22,11 @@ export class InventoryService {
     return this.http.get<Inventory>(`${this.apiUrl}/${id}`);
   }
 
-  updateStock(
-    id: number,
-    stockQuantity: number
-  ): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}/stock`, {
-      stockQuantity
-    });
+  updateStock(id: number, stockQuantity: number): Observable<any> {
+    return this.http.put(
+      `${this.apiUrl}/${id}/stock`,
+      { stockQuantity }
+    );
   }
 
   adjustStock(

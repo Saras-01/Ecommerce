@@ -1,62 +1,164 @@
 <div class="inventory-container">
 
-  <h1>Inventory Management</h1>
+  <div class="inventory-header">
 
-  <p>Monitor and manage your product stock.</p>
+    <h1>Inventory Management</h1>
 
-  @if (loading()) {
-    <p>Loading inventory...</p>
-  }
+    <p>Monitor and manage your product stock.</p>
 
-  @if (errorMessage()) {
-    <p class="error">{{ errorMessage() }}</p>
-  }
+    <button (click)="refreshInventory()">
+      Refresh Inventory
+    </button>
+
+  </div>
+
+  <!-- SUCCESS MESSAGE -->
 
   @if (successMessage()) {
-    <p class="success">{{ successMessage() }}</p>
+
+    <div class="success-message">
+      {{ successMessage() }}
+    </div>
+
   }
+
+  <!-- ERROR MESSAGE -->
+
+  @if (errorMessage()) {
+
+    <div class="error-message">
+      {{ errorMessage() }}
+    </div>
+
+  }
+
+  <!-- SUMMARY CARDS -->
+
+  <div class="inventory-summary">
+
+    <div class="summary-card">
+
+      <h3>Total Products</h3>
+
+      <h2>{{ totalProducts() }}</h2>
+
+    </div>
+
+    <div class="summary-card">
+
+      <h3>Total Stock</h3>
+
+      <h2>{{ totalStock() }}</h2>
+
+    </div>
+
+    <div class="summary-card">
+
+      <h3>Low Stock Products</h3>
+
+      <h2>{{ lowStockCount() }}</h2>
+
+    </div>
+
+    <div class="summary-card">
+
+      <h3>Out of Stock</h3>
+
+      <h2>{{ outOfStockCount() }}</h2>
+
+    </div>
+
+  </div>
+
+  <!-- LOADING -->
+
+  @if (loading()) {
+
+    <p class="loading">
+      Loading inventory...
+    </p>
+
+  }
+
+  <!-- INVENTORY TABLE -->
 
   <div class="inventory-section">
 
     <h2>Inventory Overview</h2>
 
     <table>
+
       <thead>
+
         <tr>
           <th>Product ID</th>
           <th>Product Name</th>
           <th>Category</th>
-          <th>Available Stock</th>
+          <th>Stock Quantity</th>
           <th>Status</th>
         </tr>
+
       </thead>
 
       <tbody>
+
         @for (item of inventory(); track item.productId) {
+
           <tr>
+
             <td>{{ item.productId }}</td>
+
             <td>{{ item.productName }}</td>
-            <td>{{ item.categoryName }}</td>
+
+            <td>{{ item.categoryName || '-' }}</td>
+
             <td>{{ item.stockQuantity }}</td>
+
             <td>
+
               @if (item.stockQuantity === 0) {
-                <span class="out">Out of Stock</span>
+
+                <span class="out">
+                  Out of Stock
+                </span>
+
               } @else if (item.stockQuantity <= 10) {
-                <span class="low">Low Stock</span>
+
+                <span class="low">
+                  Low Stock
+                </span>
+
               } @else {
-                <span class="available">Available</span>
+
+                <span class="available">
+                  Available
+                </span>
+
               }
+
             </td>
+
           </tr>
+
         } @empty {
+
           <tr>
-            <td colspan="5">No inventory records found.</td>
+
+            <td colspan="5">
+              No inventory records found.
+            </td>
+
           </tr>
+
         }
+
       </tbody>
+
     </table>
 
   </div>
+
+  <!-- STOCK ADJUSTMENT -->
 
   <div class="inventory-section">
 
@@ -64,19 +166,25 @@
 
     <form (ngSubmit)="adjustStock()">
 
-      <label>Product</label>
+      <label>Select Product</label>
 
       <select
         name="productId"
         [(ngModel)]="selectedProductId"
         required>
 
-        <option [ngValue]="null">Select Product</option>
+        <option [ngValue]="null">
+          Select Product
+        </option>
 
         @for (item of inventory(); track item.productId) {
+
           <option [ngValue]="item.productId">
+
             {{ item.productName }}
+
           </option>
+
         }
 
       </select>
@@ -92,36 +200,109 @@
         [max]="1000000"
         placeholder="Positive to add, negative to reduce">
 
-      <button type="submit">Adjust Stock</button>
+      <button type="submit">
+        Adjust Stock
+      </button>
 
     </form>
 
   </div>
 
+  <!-- LOW STOCK -->
+
   <div class="inventory-section">
 
     <h2>Low Stock Products</h2>
 
-    @for (item of lowStockProducts(); track item.productId) {
-      <p>
-        {{ item.productName }} -
-        {{ item.stockQuantity }} units remaining
-      </p>
-    } @empty {
-      <p>No low-stock products.</p>
-    }
+    <table>
+
+      <thead>
+
+        <tr>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Remaining Stock</th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        @for (item of lowStockProducts(); track item.productId) {
+
+          <tr>
+
+            <td>{{ item.productId }}</td>
+
+            <td>{{ item.productName }}</td>
+
+            <td>{{ item.categoryName || '-' }}</td>
+
+            <td>{{ item.stockQuantity }}</td>
+
+          </tr>
+
+        } @empty {
+
+          <tr>
+            <td colspan="4">No low-stock products.</td>
+          </tr>
+
+        }
+
+      </tbody>
+
+    </table>
 
   </div>
+
+  <!-- OUT OF STOCK -->
 
   <div class="inventory-section">
 
     <h2>Out of Stock Products</h2>
 
-    @for (item of outOfStockProducts(); track item.productId) {
-      <p>{{ item.productName }} - Out of Stock</p>
-    } @empty {
-      <p>No out-of-stock products.</p>
-    }
+    <table>
+
+      <thead>
+
+        <tr>
+          <th>Product ID</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Stock Quantity</th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        @for (item of outOfStockProducts(); track item.productId) {
+
+          <tr>
+
+            <td>{{ item.productId }}</td>
+
+            <td>{{ item.productName }}</td>
+
+            <td>{{ item.categoryName || '-' }}</td>
+
+            <td>{{ item.stockQuantity }}</td>
+
+          </tr>
+
+        } @empty {
+
+          <tr>
+            <td colspan="4">No out-of-stock products.</td>
+          </tr>
+
+        }
+
+      </tbody>
+
+    </table>
 
   </div>
 

@@ -59,7 +59,8 @@ export const routes: Routes = [
   { path: 'admin/categories', component: CategoryManagement, canActivate: [adminGuard] },
   {
   path: 'admin/inventory',
-  component: InventoryManagement
+  component: InventoryManagement,
+  canActivate: [adminGuard]
 },
 {
   path: 'admin/customers',
