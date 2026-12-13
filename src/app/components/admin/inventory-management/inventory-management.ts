@@ -3,7 +3,8 @@ import {
   OnInit,
   signal,
   computed,
-  inject
+  inject,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -27,9 +28,11 @@ interface AppState {
 
 @Component({
   selector: 'app-inventory-management',
+  standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './inventory-management.html',
-  styleUrl: './inventory-management.css'
+  styleUrl: './inventory-management.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryManagement implements OnInit {
 
