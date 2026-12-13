@@ -60,18 +60,21 @@ export class InventoryManagement implements OnInit {
     () => this.inventory().length
   );
 
-  totalStock = computed(() =>
-    this.inventory().reduce(
-      (total, item) => total + item.stockQuantity,
-      0
-    )
-  );
+ totalStock = computed(() =>
+  this.inventory().reduce(
+    (total: number, item: Inventory) => total + item.stockQuantity,
+    0
+  )
+);
 
   // Local Signals for Stock Alerts
 
   lowStockProducts = signal<StockAlert[]>([]);
-
+  
   outOfStockProducts = signal<StockAlert[]>([]);
+  lowStockCount = computed(() => this.lowStockProducts().length);
+
+outOfStockCount = computed(() => this.outOfStockProducts().length);
 
   successMessage = signal<string>('');
 
